@@ -2,6 +2,7 @@ package io.canvasmc.canvas.server.level;
 
 import io.canvasmc.canvas.Config;
 import io.canvasmc.canvas.server.LevelTickProcessor;
+import io.canvasmc.canvas.server.TickLoopConstantsUtils;
 import io.canvasmc.canvas.server.VisibleAfterSpin;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -35,7 +36,6 @@ public abstract class MinecraftServerWorld extends ReentrantBlockableEventLoop<T
     public final MinecraftServer.RollingAverage tps5 = new MinecraftServer.RollingAverage(60 * 5);
     public final MinecraftServer.RollingAverage tps15 = new MinecraftServer.RollingAverage(60 * 15);
     protected final ServerTickRateManager tickRateManager;
-    private final long catchupTime = 0;
     public volatile long lastWatchdogTick;
     public int tickCount;
     public boolean waitingForNextTick;
@@ -55,15 +55,12 @@ public abstract class MinecraftServerWorld extends ReentrantBlockableEventLoop<T
     private long lastNanoTickTime = 0L;
     private long preTickNanos = 0L;
     private long postTickNanos = 0L;
-    private long lastMidTickExecute;
-    private long lastMidTickExecuteFailure;
     private volatile boolean ticking = false;
 
     public MinecraftServerWorld(final String name) {
         super(name);
         this.tickRateManager = new ServerTickRateManager(this);
     }
-
 
     @Override
     public @VisibleAfterSpin @NotNull Thread getRunningThread() {
@@ -103,35 +100,7 @@ public abstract class MinecraftServerWorld extends ReentrantBlockableEventLoop<T
                 this.tickSection = blockLevel(tickSection, serverLevel, serverLevel::tick);
             }
         } catch (Throwable throwable) {
-            //noinspection removal
-            if (throwable instanceof ThreadDeath) {
-                MinecraftServer.LOGGER.error("World thread terminated by WatchDog due to hard crash", throwable);
-                return;
-            }
-            MinecraftServer.LOGGER.error("Encountered an unexpected exception", throwable);
-            CrashReport crashreport = MinecraftServer.constructOrExtractCrashReport(throwable);
-
-            MinecraftServer.getServer().fillSystemReport(crashreport.getSystemReport());
-            Path path = MinecraftServer.getServer().getServerDirectory().resolve("crash-reports").resolve("crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
-
-            if (crashreport.saveToFile(path, ReportType.CRASH)) {
-                MinecraftServer.LOGGER.error("This crash report has been saved to: {}", path.toAbsolutePath());
-            } else {
-                MinecraftServer.LOGGER.error("We were unable to save this crash report to disk.");
-            }
-
-            MinecraftServer.getServer().onServerCrash(crashreport);
-
-            try {
-                MinecraftServer.getServer().stopped = true;
-                MinecraftServer.getServer().stopServer();
-            } catch (Throwable throwable3) {
-                MinecraftServer.LOGGER.error("Exception stopping the server(via level thread)", throwable3);
-            } finally {
-                if (MinecraftServer.getServer().services.profileCache() != null) {
-                    MinecraftServer.getServer().services.profileCache().clearExecutor();
-                }
-            }
+            TickLoopConstantsUtils.hardCrashCatch(throwable);
         } finally {
             LOGGER.info("Successfully terminated level {}", this.level().dimension().location().toString());
         }
@@ -306,7 +275,7 @@ public abstract class MinecraftServerWorld extends ReentrantBlockableEventLoop<T
 
     @Override
     public String getName() {
-        return "level(" + level().dimension().location().getPath() + ")";
+        return level().dimension().location().getPath();
     }
 
     public boolean isTicking() {
