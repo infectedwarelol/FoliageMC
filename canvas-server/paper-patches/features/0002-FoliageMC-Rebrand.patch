@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 19:48:00 +0200
+Subject: [PATCH] FoliageMC-Rebrand
+
+
+diff --git a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java b/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
+index 57c80795c551e0b03fa169c9a341fc0e8a19a068..845e84b8c87c4c8bd61e4671fdabd64e4f01727a 100644
+--- a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
++++ b/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
+@@ -39,6 +39,8 @@ public record ServerBuildInfoImpl(
+     private static final String ATTRIBUTE_CONTRIBUTORS = "Contributors"; // Canvas - improve version command
+ 
+     private static final String BRAND_PAPER_NAME = "Paper";
++    private static final String BRAND_FOLIAGEMC_NAME = "FoliageMC";
++    private static final Key BRAND_FOLIAGEMC_ID = Key.key("foliagemc", "foliagemc");
+     // Canvas start - Rebrand
+     private static final String BRAND_CANVAS_NAME = "Canvas";
+ 
+@@ -56,9 +58,9 @@ public record ServerBuildInfoImpl(
+         this(
+             getManifestAttribute(manifest, ATTRIBUTE_BRAND_ID)
+                 .map(Key::key)
+-                .orElse(BRAND_CANVAS_ID), // Canvas - Rebrand
++                .orElse(BRAND_FOLIAGEMC_ID), // Canvas - Rebrand
+             getManifestAttribute(manifest, ATTRIBUTE_BRAND_NAME)
+-                .orElse(BRAND_CANVAS_NAME), // Canvas - Rebrand
++                .orElse(BRAND_FOLIAGEMC_NAME), // Canvas - Rebrand
+             SharedConstants.getCurrentVersion().id(),
+             SharedConstants.getCurrentVersion().name(),
+             getManifestAttribute(manifest, ATTRIBUTE_BUILD_NUMBER)
+@@ -80,7 +82,7 @@ public record ServerBuildInfoImpl(
+ 
+     @Override
+     public boolean isBrandCompatible(final @NotNull Key brandId) {
+-        return brandId.equals(this.brandId) || brandId.equals(BRAND_PAPER_ID) || brandId.equals(BRAND_FOLIA_ID); // Canvas - Rebrand
++        return brandId.equals(this.brandId) || brandId.equals(BRAND_CANVAS_ID) || brandId.equals(BRAND_PAPER_ID) || brandId.equals(BRAND_FOLIA_ID); // Canvas - Rebrand
+     }
+ 
+     @Override
