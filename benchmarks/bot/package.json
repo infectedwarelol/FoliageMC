@@ -1,0 +1,9 @@
+{
+  "name": "foliagemc-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependency-free headless Minecraft bot for FoliageMC load tests",
+  "main": "bot.js",
+  "engines": { "node": ">=22" },
+  "license": "GPL-3.0-only"
+}

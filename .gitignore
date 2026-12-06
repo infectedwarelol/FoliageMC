@@ -20,3 +20,6 @@ build
 
 /*-debug/
 /*-plugin/
+/benchmarks/bot/node_modules
+/benchmarks/work
+*.jfr
