@@ -1,0 +1,15 @@
+[19:40:57 INFO]: Server Health Report
+ - Online Players: 50
+ - Scheduler Type: AFFINITY
+ - Worlds: 1
+    - overworld: 1 region, 20.00 average TPS, 16.4/100.0% util
+ - Total regions: 1
+ - Utilisation: 16.6% / 100.0%
+ - Load rate: 0.00, Gen rate: 0.00
+ - Min/Median/Max TPS: 20.00/20.00/20.00
+Highest 3 utilisation regions
+ - Region around block [w:'world',-313,80,7]:
+    16.4% util at 12.14 MSPT at 20.00 TPS
+    Chunks: 324 Players: 50 Entities: 348
+[19:41:17 INFO]: bot24 lost connection: Disconnected
+[19:41:17 INFO]: System chat: bot24 left the game
