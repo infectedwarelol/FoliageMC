@@ -143,3 +143,14 @@ project(":canvas-server") {
         }
     }
 }
+
+project(":canvas-server") {
+    tasks.register("printFoliageInspectClasspath") {
+        val compileClasspath = project.extensions.getByType<SourceSetContainer>()["main"].compileClasspath
+        val classesDirs = project.extensions.getByType<SourceSetContainer>()["main"].output.classesDirs
+        dependsOn("classes")
+        doLast {
+            println("FOLIAGE_CLASSPATH=" + (compileClasspath.files + classesDirs.files).joinToString(File.pathSeparator))
+        }
+    }
+}
