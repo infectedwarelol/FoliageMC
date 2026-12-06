@@ -1,0 +1,231 @@
+{
+  "threadFilter": "Region Scheduler Thread",
+  "cpuSamples": 4112,
+  "inclusivePercent": {
+    "region.tick": 99.03,
+    "level.tick": 96.33,
+    "entity.tick": 90.71,
+    "entity.pushEntities": 34.14,
+    "level.getEntities": 32.9,
+    "entity.move": 16.68,
+    "entity.checkInsideBlocks": 9.36,
+    "entity.ai.goals": 7.17,
+    "entity.collide": 6.64,
+    "collision.blocks": 3.87,
+    "entity.fluidInteraction": 2.48,
+    "collision.entities": 1.09,
+    "tracking": 0.41,
+    "region.tasks": 0.36,
+    "entity.sendChanges": 0.22,
+    "entity.navigation": 0.15,
+    "entity.pathfinding": 0.1,
+    "chunk.tick": 0.07,
+    "blockEntities": 0.05
+  },
+  "selfTop": [
+    {
+      "method": "net.minecraft.world.phys.AABB.intersects",
+      "percent": 17.75
+    },
+    {
+      "method": "ca.spottedleaf.moonrise.patches.chunk_system.level.entity.ChunkEntitySlices$EntityCollectionBySection.getEntities",
+      "percent": 10.36
+    },
+    {
+      "method": "net.minecraft.world.entity.Entity.getBoundingBox",
+      "percent": 2.8
+    },
+    {
+      "method": "net.minecraft.world.entity.Entity.setTicksFrozen",
+      "percent": 2.43
+    },
+    {
+      "method": "net.minecraft.world.entity.ai.goal.GoalSelector.tick",
+      "percent": 1.46
+    },
+    {
+      "method": "net.minecraft.world.level.chunk.PalettedContainer.get",
+      "percent": 1.36
+    },
+    {
+      "method": "com.google.common.collect.RegularImmutableMap.get",
+      "percent": 1.31
+    },
+    {
+      "method": "io.papermc.paper.threadedregions.RegionizedWorldData.forEachTickingEntity",
+      "percent": 1.31
+    },
+    {
+      "method": "it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet.contains",
+      "percent": 1.19
+    },
+    {
+      "method": "net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase.getShape",
+      "percent": 1.17
+    },
+    {
+      "method": "ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.getCollisionsForBlocksOrWorldBorder",
+      "percent": 1.09
+    },
+    {
+      "method": "net.minecraft.network.syncher.SynchedEntityData$DataItem.getValue",
+      "percent": 1.05
+    },
+    {
+      "method": "net.minecraft.world.phys.AABB.<init>",
+      "percent": 1.02
+    },
+    {
+      "method": "net.minecraft.world.level.Level.findSupportingBlock",
+      "percent": 1.0
+    },
+    {
+      "method": "net.minecraft.world.entity.ai.goal.WrappedGoal.getFlags",
+      "percent": 0.95
+    },
+    {
+      "method": "net.minecraft.world.entity.Entity$$Lambda.0x0000000046b76da0.visit",
+      "percent": 0.85
+    },
+    {
+      "method": "ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.getNode",
+      "percent": 0.8
+    },
+    {
+      "method": "net.minecraft.world.level.chunk.LevelChunk.getBlockStateFinal",
+      "percent": 0.75
+    },
+    {
+      "method": "net.minecraft.world.entity.ai.attributes.AttributeMap.getValue",
+      "percent": 0.75
+    },
+    {
+      "method": "java.util.concurrent.atomic.AtomicInteger.set",
+      "percent": 0.73
+    },
+    {
+      "method": "net.minecraft.server.level.ServerChunkCache.runDistanceManagerUpdates",
+      "percent": 0.73
+    },
+    {
+      "method": "it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap.get",
+      "percent": 0.68
+    },
+    {
+      "method": "net.minecraft.world.entity.Entity.isInWall",
+      "percent": 0.63
+    },
+    {
+      "method": "it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap$ValuesCollection.forEach",
+      "percent": 0.63
+    },
+    {
+      "method": "net.minecraft.world.entity.Entity.applyEffectsFromBlocks",
+      "percent": 0.63
+    }
+  ],
+  "allocationSampledBytes": 5558054032,
+  "allocationRateMiBPerSecond": null,
+  "allocationTop": [
+    {
+      "site": "net.minecraft.world.phys.AABB.move",
+      "percent": 10.78
+    },
+    {
+      "site": "net.minecraft.world.level.BlockGetter.forEachBlockIntersectedBetween",
+      "percent": 8.82
+    },
+    {
+      "site": "net.minecraft.world.phys.Vec3.add",
+      "percent": 7.57
+    },
+    {
+      "site": "net.minecraft.world.entity.Entity.checkInsideBlocks",
+      "percent": 6.69
+    },
+    {
+      "site": "net.minecraft.world.phys.AABB.inflate",
+      "percent": 4.83
+    },
+    {
+      "site": "ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.getCollisionsForBlocksOrWorldBorder",
+      "percent": 4.29
+    },
+    {
+      "site": "net.minecraft.core.BlockPos.atY",
+      "percent": 3.39
+    },
+    {
+      "site": "net.minecraft.world.entity.Entity.collide",
+      "percent": 3.34
+    },
+    {
+      "site": "net.minecraft.world.entity.Entity.setDeltaMovement",
+      "percent": 2.94
+    },
+    {
+      "site": "net.minecraft.core.BlockPos.betweenCornersInDirection",
+      "percent": 2.67
+    },
+    {
+      "site": "net.minecraft.world.level.Level.findSupportingBlock",
+      "percent": 2.54
+    },
+    {
+      "site": "net.minecraft.world.entity.Entity.checkSupportingBlock",
+      "percent": 2.14
+    },
+    {
+      "site": "net.minecraft.core.BlockPos$MutableBlockPos.immutable",
+      "percent": 1.89
+    },
+    {
+      "site": "net.minecraft.world.entity.ai.goal.GoalSelector.tick",
+      "percent": 1.85
+    },
+    {
+      "site": "net.minecraft.world.entity.EntitySelector.pushableBy",
+      "percent": 1.78
+    },
+    {
+      "site": "net.minecraft.core.BlockPos$7.<init>",
+      "percent": 1.68
+    },
+    {
+      "site": "net.minecraft.world.phys.Vec3.relative",
+      "percent": 1.5
+    },
+    {
+      "site": "net.minecraft.world.phys.Vec3.with",
+      "percent": 1.47
+    },
+    {
+      "site": "net.minecraft.world.entity.SteppedInterpolationTracker.getPositionPath",
+      "percent": 1.46
+    },
+    {
+      "site": "net.minecraft.world.entity.LivingEntity.aiStep",
+      "percent": 1.38
+    },
+    {
+      "site": "net.minecraft.world.entity.LivingEntity.refreshDirtyAttributes",
+      "percent": 1.36
+    },
+    {
+      "site": "ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.performAABBCollisions",
+      "percent": 1.35
+    },
+    {
+      "site": "net.minecraft.world.phys.Vec3.multiply",
+      "percent": 1.26
+    },
+    {
+      "site": "net.minecraft.world.level.BlockGetter.addCollisionsAlongTravel",
+      "percent": 1.21
+    },
+    {
+      "site": "net.minecraft.world.phys.AABB.expandTowards",
+      "percent": 1.21
+    }
+  ]
+}
