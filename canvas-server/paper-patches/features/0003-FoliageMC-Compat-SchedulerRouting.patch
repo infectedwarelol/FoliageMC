@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 20:35:36 +0200
+Subject: [PATCH] FoliageMC-Compat-SchedulerRouting
+
+
+diff --git a/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java b/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
+index 455e8c24d98fcd0ae0a349737a0e709a05ed9170..502e491f480c7e5589acc5042a14ffbd54095ab8 100644
+--- a/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
++++ b/src/main/java/io/papermc/paper/plugin/manager/PaperPluginInstanceManager.java
+@@ -261,6 +261,7 @@ class PaperPluginInstanceManager {
+ 
+         // Folia - region threading
+ 
++        io.foliagemc.compat.FoliaSchedulerBridge.get().onPluginDisable(plugin);
+         // Paper start - Folia schedulers
+         try {
+             this.server.getGlobalRegionScheduler().cancelTasks(plugin);
+diff --git a/src/main/java/org/bukkit/craftbukkit/scheduler/CraftFuture.java b/src/main/java/org/bukkit/craftbukkit/scheduler/CraftFuture.java
+index c587adad59667f34bae8934a71a25f1b3061ffb2..9b679cc89990f7893fd5c83feb0db85b096beff6 100644
+--- a/src/main/java/org/bukkit/craftbukkit/scheduler/CraftFuture.java
++++ b/src/main/java/org/bukkit/craftbukkit/scheduler/CraftFuture.java
+@@ -45,6 +45,10 @@ class CraftFuture<T> extends CraftTask implements Future<T> {
+ 
+     @Override
+     public synchronized T get(long timeout, final TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
++        if (!this.isDone() && io.foliagemc.compat.FoliaSchedulerBridge.routingEnabled() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThread()) {
++            throw new IllegalStateException("FoliageMC: " + this.getOwner().getName() + " called Future.get() for callSyncMethod task #" + this.getTaskId()
++                + " on a tick thread; waiting would block a region on the global region. Use a callback instead.");
++        }
+         timeout = unit.toMillis(timeout);
+         long period = this.getPeriod();
+         long timestamp = timeout > 0 ? System.currentTimeMillis() : 0L;
+diff --git a/src/main/java/org/bukkit/craftbukkit/scheduler/CraftScheduler.java b/src/main/java/org/bukkit/craftbukkit/scheduler/CraftScheduler.java
+index 8c6892ec60c1841cae45889da764cdd7d314d1f9..2d9657bca83e435ab40d0cff9379ddbcfcb2d165 100644
+--- a/src/main/java/org/bukkit/craftbukkit/scheduler/CraftScheduler.java
++++ b/src/main/java/org/bukkit/craftbukkit/scheduler/CraftScheduler.java
+@@ -264,6 +264,9 @@ public class CraftScheduler implements BukkitScheduler {
+         if (taskId <= 0) {
+             return;
+         }
++        if (io.foliagemc.compat.FoliaSchedulerBridge.get().cancel(taskId)) {
++            return;
++        }
+         // Paper start
+         if (!this.isAsyncScheduler) {
+             this.asyncScheduler.cancelTask(taskId);
+@@ -311,6 +314,7 @@ public class CraftScheduler implements BukkitScheduler {
+     @Override
+     public void cancelTasks(final Plugin plugin) {
+         Preconditions.checkArgument(plugin != null, "Cannot cancel tasks of null plugin");
++        io.foliagemc.compat.FoliaSchedulerBridge.get().cancelAll(plugin);
+         // Paper start
+         if (!this.isAsyncScheduler) {
+             this.asyncScheduler.cancelTasks(plugin);
+@@ -355,6 +359,9 @@ public class CraftScheduler implements BukkitScheduler {
+ 
+     @Override
+     public boolean isCurrentlyRunning(final int taskId) {
++        if (io.foliagemc.compat.FoliaSchedulerBridge.get().isRunning(taskId)) {
++            return true;
++        }
+         // Paper start
+         if (!this.isAsyncScheduler) {
+             if (this.asyncScheduler.isCurrentlyRunning(taskId)) {
+@@ -380,6 +387,9 @@ public class CraftScheduler implements BukkitScheduler {
+         if (taskId <= 0) {
+             return false;
+         }
++        if (io.foliagemc.compat.FoliaSchedulerBridge.get().isQueued(taskId)) {
++            return true;
++        }
+         // Paper start
+         if (!this.isAsyncScheduler && this.asyncScheduler.isQueued(taskId)) {
+             return true;
+@@ -514,6 +524,10 @@ public class CraftScheduler implements BukkitScheduler {
+     }
+ 
+     protected CraftTask handle(final CraftTask task, final long delay) { // Paper
++        if (io.foliagemc.compat.FoliaSchedulerBridge.routingEnabled()) {
++            io.foliagemc.compat.FoliaSchedulerBridge.get().submit(task.getTaskId(), task.getOwner(), task.isSync(), delay, task.getPeriod(), task, task::cancel0);
++            return task;
++        }
+         if (true) throw new UnsupportedOperationException("Unsupported in region threading"); // Folia - region threading
+         // Paper start
+         if (!this.isAsyncScheduler && !task.isSync()) {
