@@ -31,13 +31,20 @@ public final class FoliageConfig {
         "Smoothing factor of the per-region tick-time EWMA workload estimate. Higher reacts faster.", ReloadPolicy.HOT);
     public static final ConfigKey<Integer> METRICS_REGION_LIST_LIMIT = ConfigKey.integer(CONFIG, "metrics.region-list-limit", 10, 1, 1000,
         "Maximum number of regions printed by /foliagemc regions.", ReloadPolicy.HOT);
+    public static final ConfigKey<Boolean> SCHEDULER_ROUTE_LEGACY_CALLS = ConfigKey.bool(SCHEDULER, "bukkit-scheduler.route-legacy-calls", false,
+        "Route BukkitScheduler calls, which Folia rejects, to the global region scheduler (sync tasks) and the async scheduler (async tasks). "
+            + "Sync tasks run on the global region, not on a world region, so they still cannot touch world state. Applies to tasks scheduled after a reload.",
+        ReloadPolicy.HOT);
+    public static final ConfigKey<Integer> SCHEDULER_MAX_PENDING_PER_PLUGIN = ConfigKey.integer(SCHEDULER, "bukkit-scheduler.max-pending-per-plugin", 10_000, 1, 10_000_000,
+        "Maximum routed BukkitScheduler tasks one plugin may have pending. Further submissions are rejected with an exception and a log line naming the plugin.",
+        ReloadPolicy.HOT);
     public static final ConfigKey<Boolean> DIAGNOSTICS_LOG_CONFIG_PROBLEMS = ConfigKey.bool(DIAGNOSTICS, "config.log-problems-on-load", true,
         "Log every invalid or ignored configuration value when FoliageMC configuration loads or reloads.", ReloadPolicy.HOT);
 
     private static final List<ConfigFileSpec> SPECS = List.of(
         spec(CONFIG, "FoliageMC main configuration.", METRICS_WINDOW, METRICS_EWMA_ALPHA, METRICS_REGION_LIST_LIMIT),
         spec(REGIONS, "FoliageMC region settings."),
-        spec(SCHEDULER, "FoliageMC scheduler and plugin-scheduler routing settings."),
+        spec(SCHEDULER, "FoliageMC scheduler and plugin-scheduler routing settings.", SCHEDULER_ROUTE_LEGACY_CALLS, SCHEDULER_MAX_PENDING_PER_PLUGIN),
         spec(CHUNK_THREADING, "FoliageMC chunk lane settings. Lanes are off by default."),
         spec(TICK_BUDGET, "FoliageMC tick budget settings. Budgeting is off by default."),
         spec(PLUGIN_COMPATIBILITY, "FoliageMC plugin compatibility settings."),

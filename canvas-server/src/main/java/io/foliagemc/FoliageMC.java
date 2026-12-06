@@ -1,8 +1,11 @@
 package io.foliagemc;
 
+import io.foliagemc.compat.FoliaSchedulerBridge;
 import io.foliagemc.config.FoliageConfig;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class FoliageMC {
@@ -32,10 +35,17 @@ public final class FoliageMC {
     }
 
     public static String schedulerSummary() {
-        return "not available in this build";
+        final FoliaSchedulerBridge bridge = FoliaSchedulerBridge.get();
+        return (bridge.isEnabled() ? "enabled" : "disabled") + ", " + bridge.pendingCount() + " routed task(s) pending";
     }
 
     public static List<String> diagnosticsSummary() {
-        return List.of();
+        final List<String> lines = new ArrayList<>();
+        for (final Map.Entry<String, FoliaSchedulerBridge.PluginStats.Snapshot> entry : FoliaSchedulerBridge.get().statsSnapshot().entrySet()) {
+            final FoliaSchedulerBridge.PluginStats.Snapshot stats = entry.getValue();
+            lines.add("BukkitScheduler " + entry.getKey() + ": sync " + stats.syncSubmitted() + ", async " + stats.asyncSubmitted()
+                + ", executed " + stats.executed() + ", failed " + stats.failed() + ", rejected " + stats.rejected());
+        }
+        return lines;
     }
 }
