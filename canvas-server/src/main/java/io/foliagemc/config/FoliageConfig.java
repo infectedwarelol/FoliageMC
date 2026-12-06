@@ -38,6 +38,11 @@ public final class FoliageConfig {
     public static final ConfigKey<Integer> SCHEDULER_MAX_PENDING_PER_PLUGIN = ConfigKey.integer(SCHEDULER, "bukkit-scheduler.max-pending-per-plugin", 10_000, 1, 10_000_000,
         "Maximum routed BukkitScheduler tasks one plugin may have pending. Further submissions are rejected with an exception and a log line naming the plugin.",
         ReloadPolicy.HOT);
+    public static final ConfigKey<String> TICK_BUDGET_MODE = ConfigKey.choice(TICK_BUDGET, "budget.mode", "off", Set.of("off", "observe"),
+        "off records nothing; observe counts region ticks longer than budget.budget-ms and shows the count in /foliagemc regions. No system is ever deferred.",
+        ReloadPolicy.HOT);
+    public static final ConfigKey<Integer> TICK_BUDGET_MS = ConfigKey.integer(TICK_BUDGET, "budget.budget-ms", 50, 1, 1000,
+        "Per-region tick budget in milliseconds used by observe mode.", ReloadPolicy.HOT);
     public static final ConfigKey<Boolean> DIAGNOSTICS_LOG_CONFIG_PROBLEMS = ConfigKey.bool(DIAGNOSTICS, "config.log-problems-on-load", true,
         "Log every invalid or ignored configuration value when FoliageMC configuration loads or reloads.", ReloadPolicy.HOT);
 
@@ -46,7 +51,7 @@ public final class FoliageConfig {
         spec(REGIONS, "FoliageMC region settings."),
         spec(SCHEDULER, "FoliageMC scheduler and plugin-scheduler routing settings.", SCHEDULER_ROUTE_LEGACY_CALLS, SCHEDULER_MAX_PENDING_PER_PLUGIN),
         spec(CHUNK_THREADING, "FoliageMC chunk lane settings. Lanes are off by default."),
-        spec(TICK_BUDGET, "FoliageMC tick budget settings. Budgeting is off by default."),
+        spec(TICK_BUDGET, "FoliageMC tick budget settings. Budgeting is off by default.", TICK_BUDGET_MODE, TICK_BUDGET_MS),
         spec(PLUGIN_COMPATIBILITY, "FoliageMC plugin compatibility settings."),
         spec(MEMORY, "FoliageMC memory settings."),
         spec(NETWORKING, "FoliageMC networking settings."),

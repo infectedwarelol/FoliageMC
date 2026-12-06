@@ -52,6 +52,17 @@ class MetricsTest {
     }
 
     @Test
+    void estimatorCountsOnlyTicksOverBudgetWhenBudgetSet() {
+        final TickLoadEstimator estimator = new TickLoadEstimator();
+        estimator.record(60_000_000L, 0.5, 0L);
+        estimator.record(50_000_000L, 0.5, 50_000_000L);
+        estimator.record(50_000_001L, 0.5, 50_000_000L);
+        estimator.record(70_000_000L, 0.5, 50_000_000L);
+        assertEquals(2L, estimator.overBudgetTicks());
+        assertEquals(4L, estimator.recordedTicks());
+    }
+
+    @Test
     void estimatorIgnoresNegativeDurations() {
         final TickLoadEstimator estimator = new TickLoadEstimator();
         estimator.record(-1L, 0.1);

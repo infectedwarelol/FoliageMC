@@ -12,6 +12,7 @@ public record RegionMetrics(
     double utilisation,
     TickTimeSummary tickTimes,
     double ewmaMillis,
-    double lastTickMillis
+    double lastTickMillis,
+    long overBudgetTicks
 ) {
 }
