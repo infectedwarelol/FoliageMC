@@ -1,0 +1,94 @@
+package io.foliagemc.config;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class FoliageConfig {
+    public static final Logger LOGGER = LoggerFactory.getLogger("FoliageMC");
+    public static final Path DEFAULT_DIRECTORY = Path.of("config", "foliagemc");
+
+    public static final String CONFIG = "config.yml";
+    public static final String REGIONS = "regions.yml";
+    public static final String SCHEDULER = "scheduler.yml";
+    public static final String CHUNK_THREADING = "chunk-threading.yml";
+    public static final String TICK_BUDGET = "tick-budget.yml";
+    public static final String PLUGIN_COMPATIBILITY = "plugin-compatibility.yml";
+    public static final String MEMORY = "memory.yml";
+    public static final String NETWORKING = "networking.yml";
+    public static final String DIAGNOSTICS = "diagnostics.yml";
+
+    public static final ConfigKey<String> METRICS_WINDOW = ConfigKey.choice(CONFIG, "metrics.window", "1m",
+        Set.of("5s", "15s", "1m", "5m", "15m"),
+        "Tick-time window used by /foliagemc status and /foliagemc regions.", ReloadPolicy.HOT);
+    public static final ConfigKey<Double> METRICS_EWMA_ALPHA = ConfigKey.decimal(CONFIG, "metrics.ewma-alpha", 0.1, 0.001, 1.0,
+        "Smoothing factor of the per-region tick-time EWMA workload estimate. Higher reacts faster.", ReloadPolicy.HOT);
+    public static final ConfigKey<Integer> METRICS_REGION_LIST_LIMIT = ConfigKey.integer(CONFIG, "metrics.region-list-limit", 10, 1, 1000,
+        "Maximum number of regions printed by /foliagemc regions.", ReloadPolicy.HOT);
+    public static final ConfigKey<Boolean> DIAGNOSTICS_LOG_CONFIG_PROBLEMS = ConfigKey.bool(DIAGNOSTICS, "config.log-problems-on-load", true,
+        "Log every invalid or ignored configuration value when FoliageMC configuration loads or reloads.", ReloadPolicy.HOT);
+
+    private static final List<ConfigFileSpec> SPECS = List.of(
+        spec(CONFIG, "FoliageMC main configuration.", METRICS_WINDOW, METRICS_EWMA_ALPHA, METRICS_REGION_LIST_LIMIT),
+        spec(REGIONS, "FoliageMC region settings."),
+        spec(SCHEDULER, "FoliageMC scheduler and plugin-scheduler routing settings."),
+        spec(CHUNK_THREADING, "FoliageMC chunk lane settings. Lanes are off by default."),
+        spec(TICK_BUDGET, "FoliageMC tick budget settings. Budgeting is off by default."),
+        spec(PLUGIN_COMPATIBILITY, "FoliageMC plugin compatibility settings."),
+        spec(MEMORY, "FoliageMC memory settings."),
+        spec(NETWORKING, "FoliageMC networking settings."),
+        spec(DIAGNOSTICS, "FoliageMC diagnostics settings.", DIAGNOSTICS_LOG_CONFIG_PROBLEMS)
+    );
+
+    private static final AtomicReference<FoliageSettings> CURRENT = new AtomicReference<>(FoliageSettings.defaults(SPECS));
+    private static final AtomicReference<Path> DIRECTORY = new AtomicReference<>(DEFAULT_DIRECTORY);
+    private static final AtomicBoolean LOADED = new AtomicBoolean();
+
+    private FoliageConfig() {
+    }
+
+    public static List<ConfigFileSpec> specs() {
+        return SPECS;
+    }
+
+    public static FoliageSettings settings() {
+        return CURRENT.get();
+    }
+
+    public static <T> T get(final ConfigKey<T> key) {
+        return CURRENT.get().get(key);
+    }
+
+    public static FoliageSettings load(final Path directory) {
+        DIRECTORY.set(directory);
+        LOADED.set(false);
+        return applyLoad();
+    }
+
+    public static FoliageSettings reload() {
+        return applyLoad();
+    }
+
+    private static FoliageSettings applyLoad() {
+        final @Nullable FoliageSettings previous = LOADED.get() ? CURRENT.get() : null;
+        final FoliageSettings settings = ConfigLoader.load(DIRECTORY.get(), SPECS, previous);
+        CURRENT.set(settings);
+        LOADED.set(true);
+        if (settings.get(DIAGNOSTICS_LOG_CONFIG_PROBLEMS)) {
+            for (final String problem : settings.problems()) {
+                LOGGER.warn(problem);
+            }
+        }
+        return settings;
+    }
+
+    private static ConfigFileSpec spec(final String fileName, final String header, final ConfigKey<?>... keys) {
+        return new ConfigFileSpec(fileName, 1, header, List.of(keys), new TreeMap<>());
+    }
+}
