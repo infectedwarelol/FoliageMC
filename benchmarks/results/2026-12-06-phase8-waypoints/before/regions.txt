@@ -1,0 +1,3 @@
+[20:49:30 INFO]:  #0 world chunk -20,0 | mspt mean 24.22 p50 25.86 p95 35.56 p99 40.45 max 92.47 (1200 ticks) | ewma 13.08 ms | util 32.4% | tps 19.98 | chunks 324 entities 397 players 50
+[20:49:30 INFO]:  Global tick: mspt mean 0.16 p50 0.09 p95 0.15 p99 1.53 max 60.21 (1198 ticks)
+[20:49:30 INFO]:  Busiest region #0 in world: mspt mean 24.22 p50 25.86 p95 35.56 p99 40.45 max 92.47 (1200 ticks), ewma 13.08 ms, util 32.4%

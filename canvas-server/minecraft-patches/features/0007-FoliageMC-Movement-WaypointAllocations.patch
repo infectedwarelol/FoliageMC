@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 20:53:43 +0200
+Subject: [PATCH] FoliageMC-Movement-WaypointAllocations
+
+
+diff --git a/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java b/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
+index 8a9dea8879e1ea84d741680db123dd4af716a85c..edf34cc3efc70cd63dfd8a561cf6ecfd091416c2 100644
+--- a/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
++++ b/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
+@@ -73,10 +73,9 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+         if (!waypoints.contains(waypoint)) waypoints.add(waypoint);
+         if (isLocatorBarDisabled()) return;
+ 
++        final java.util.function.Consumer<ServerPlayer> connect = entityPlayer -> createConnection(entityPlayer, waypoint);
+         for (final ServerPlayer trackedPlayer : players) {
+-            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
+-                createConnection(entityPlayer, waypoint);
+-            });
++            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute(connect);
+         }
+     }
+ 
+@@ -89,6 +88,7 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+         // so we can safely cast to that
+ 
+         final LivingEntity updating = (LivingEntity) waypoint;
++        final java.util.function.Consumer<ServerPlayer> update = entityPlayer -> updateWaypoint(waypoint, entityPlayer);
+ 
+         for (final ServerPlayer trackedPlayer : players) {
+             if (trackedPlayer == updating) continue;
+@@ -97,18 +97,15 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+                 continue;
+             }
+ 
+-            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
+-                updateWaypoint(waypoint, entityPlayer);
+-            });
++            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute(update);
+         }
+     }
+ 
+     @Override
+     public void untrackWaypoint(final WaypointTransmitter waypoint) {
++        final java.util.function.Consumer<ServerPlayer> disconnect = entityPlayer -> disconnectWaypoint(waypoint, entityPlayer);
+         for (final ServerPlayer trackedPlayer : players) {
+-            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
+-                disconnectWaypoint(waypoint, entityPlayer);
+-            });
++            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute(disconnect);
+         }
+ 
+         waypoints.remove(waypoint);
+@@ -136,20 +133,22 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+         player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
+             final Object2ObjectMap<WaypointTransmitter, WaypointTransmitter.Connection> map = player.canvas$activeWaypoints;
+             // only contains null entries if has fewer callbacks than active waypoints
+-            final @Nullable Runnable[] callbacks = new Runnable[map.size()];
++            java.util.@Nullable List<Runnable> callbacks = null;
+ 
+-            int idx = 0;
+             for (final Map.Entry<WaypointTransmitter, WaypointTransmitter.Connection> entry : map.object2ObjectEntrySet()) {
+                 final Runnable callback = updateConnection(entityPlayer, entry.getKey(), entry.getValue());
+                 if (callback != null) {
+-                    callbacks[idx] = callback;
+-                    idx++;
++                    if (callbacks == null) {
++                        callbacks = new java.util.ArrayList<>(4);
++                    }
++                    callbacks.add(callback);
+                 }
+             }
+ 
+-            for (final Runnable callback : callbacks) {
+-                if (callback == null) break;
+-                callback.run();
++            if (callbacks != null) {
++                for (final Runnable callback : callbacks) {
++                    callback.run();
++                }
+             }
+ 
+             for (final WaypointTransmitter waypoint : waypoints) {
+@@ -181,10 +180,9 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+     @Override
+     public void remakeConnections(final WaypointTransmitter waypoint) {
+         if (isLocatorBarDisabled()) return;
++        final java.util.function.Consumer<ServerPlayer> connect = entityPlayer -> createConnection(entityPlayer, waypoint);
+         for (final ServerPlayer trackedPlayer : players) {
+-            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
+-                createConnection(entityPlayer, waypoint);
+-            });
++            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute(connect);
+         }
+     }
+ 

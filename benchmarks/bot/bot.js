@@ -56,6 +56,7 @@ const ids = {
   playChunkBatchFinished: packetId('play', 'clientbound', 'chunk_batch_finished'),
   playStartConfiguration: packetId('play', 'clientbound', 'start_configuration'),
   playLogin: packetId('play', 'clientbound', 'login'),
+  playWaypoint: packetId('play', 'clientbound', 'waypoint'),
   playAcceptTeleportOut: packetId('play', 'serverbound', 'accept_teleportation'),
   playChunkBatchReceivedOut: packetId('play', 'serverbound', 'chunk_batch_received'),
   playConfigurationAcknowledgedOut: packetId('play', 'serverbound', 'configuration_acknowledged'),
@@ -113,7 +114,7 @@ function offlineUuid (name) {
   return hash
 }
 
-const stats = { requested: count, connected: 0, playing: 0, moved: 0, disconnected: 0, errors: 0, packetsSent: 0, disconnectReasons: {} }
+const stats = { requested: count, connected: 0, playing: 0, moved: 0, disconnected: 0, errors: 0, packetsSent: 0, waypointPackets: { track: 0, untrack: 0, update: 0 }, disconnectReasons: {} }
 
 class Bot {
   constructor (index) {
@@ -250,7 +251,10 @@ class Bot {
   }
 
   handlePlay (id, data) {
-    if (id === ids.playKeepAlive) {
+    if (id === ids.playWaypoint) {
+      const operation = ['track', 'untrack', 'update'][data[0]]
+      if (operation) stats.waypointPackets[operation]++
+    } else if (id === ids.playKeepAlive) {
       this.send(ids.playKeepAliveOut, data)
     } else if (id === ids.playPing) {
       this.send(ids.playPongOut, data)
