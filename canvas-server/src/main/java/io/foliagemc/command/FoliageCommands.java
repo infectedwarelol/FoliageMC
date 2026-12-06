@@ -146,7 +146,7 @@ public final class FoliageCommands {
             final RegionMetrics region = regions.get(index);
             send(context, line("#" + region.regionId() + " " + region.worldName() + " chunk " + region.centerChunkX() + "," + region.centerChunkZ()
                 + " | " + format(region.tickTimes()) + " | ewma " + decimal(region.ewmaMillis()) + " ms | util " + percent(region.utilisation())
-                + " | tps " + decimal(region.tps()) + " | chunks " + region.chunks() + " entities " + region.entities() + " players " + region.players()));
+                + " | tps " + decimal(region.tps()) + " | over budget " + region.overBudgetTicks() + " | chunks " + region.chunks() + " entities " + region.entities() + " players " + region.players()));
         }
         return regions.size();
     }

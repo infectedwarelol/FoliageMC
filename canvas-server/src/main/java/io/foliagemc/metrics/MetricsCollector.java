@@ -48,7 +48,8 @@ public final class MetricsCollector {
                 report == null ? 0.0 : report.utilisation(),
                 report == null ? TickTimeSummary.EMPTY : TickTimeSummary.of(report.timePerTickData().rawData()),
                 handle.foliage$load.ewmaMillis(),
-                handle.foliage$load.lastTickMillis()
+                handle.foliage$load.lastTickMillis(),
+                handle.foliage$load.overBudgetTicks()
             ));
         }
         result.sort(Comparator.comparingDouble(RegionMetrics::utilisation).reversed());
