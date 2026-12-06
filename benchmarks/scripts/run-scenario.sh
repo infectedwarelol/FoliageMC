@@ -22,6 +22,12 @@ mkdir -p "$work_dir"
 work_dir=$(realpath "$work_dir")
 cd "$work_dir"
 cp "$server_jar" server.jar
+if [[ -n "${WORLD_TEMPLATE:-}" ]]; then
+  for world in "$WORLD_TEMPLATE"/world*; do
+    [[ -d "$world" ]] && cp -a "$world" .
+  done
+  find . -name session.lock -delete
+fi
 echo eula=true > eula.txt
 printf 'online-mode=false\nserver-port=%s\nlevel-seed=12345\nview-distance=6\nsimulation-distance=6\nspawn-protection=0\nwhite-list=false\nenforce-whitelist=false\nspawn-monsters=false\nspawn-animals=false\nmax-players=1000\n' "$port" > server.properties
 rm -f console.in server.log
