@@ -121,3 +121,25 @@ tasks.register("fixupMinecraftFilePatches") {
 tasks.withType<AbstractPatchRouletteTask>().configureEach {
     endpoint = canvasPatchRouletteEndpoint
 }
+
+project(":canvas-server") {
+    pluginManager.withPlugin("io.canvasmc.weaver.core") {
+        extensions.configure<io.papermc.paperweight.core.extension.PaperweightCoreExtension> {
+            bundlerJarName = "foliagemc"
+        }
+    }
+    afterEvaluate {
+        tasks.named<Jar>("jar") {
+            manifest.attributes(
+                "Implementation-Title" to "FoliageMC",
+                "Specification-Title" to "FoliageMC",
+                "Specification-Vendor" to "Jules",
+                "Brand-Id" to "foliagemc:foliagemc",
+                "Brand-Name" to "FoliageMC",
+                "Brand-Vendor" to "Jules",
+                "Brand-Website" to "https://github.com/infectedwarelol/FoliageMC",
+                "Contributors" to listOf("Jules"),
+            )
+        }
+    }
+}
