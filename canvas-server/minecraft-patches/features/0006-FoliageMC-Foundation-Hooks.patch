@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 20:04:15 +0200
+Subject: [PATCH] FoliageMC-Foundation-Hooks
+
+
+diff --git a/io/papermc/paper/threadedregions/TickRegionScheduler.java b/io/papermc/paper/threadedregions/TickRegionScheduler.java
+index 4f7fcf24563293faa7dea0eeeca64dda3dc4e071..ed7e69041d0da088ed4c11118f1b7c8f97eb6277 100644
+--- a/io/papermc/paper/threadedregions/TickRegionScheduler.java
++++ b/io/papermc/paper/threadedregions/TickRegionScheduler.java
+@@ -392,6 +392,7 @@ public final class TickRegionScheduler {
+ 
+     public static abstract class RegionScheduleHandle extends SchedulableTick {
+ 
++        public final io.foliagemc.metrics.TickLoadEstimator foliage$load = new io.foliagemc.metrics.TickLoadEstimator();
+         protected long currentTick;
+         protected long lastTickStart;
+ 
+@@ -609,6 +610,7 @@ public final class TickRegionScheduler {
+                 );
+ 
+                 this.addTickTime(time);
++                this.foliage$load.record(tickEnd - tickStart);
+                 tickState.tickEnd(tickEnd); // Canvas - region threading
+                 TickRegionScheduler.setTickTask(null);
+                 if (this.region != null) {
+diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
+index bfafbd4e145c4c3e4645ca93a4e19147f4f12448..e6c988129d2e177cfabb5e6b6765932c3c14f072 100644
+--- a/net/minecraft/commands/Commands.java
++++ b/net/minecraft/commands/Commands.java
+@@ -310,6 +310,7 @@ public class Commands {
+         }
+ 
+         io.canvasmc.canvas.commands.CanvasCommands.INSTANCE.build(this.dispatcher, context); // Canvas - Rebrand - register commands
++        io.foliagemc.command.FoliageCommands.register(this.dispatcher);
+         if (commandSelection.includeIntegrated) {
+             PublishCommand.register(this.dispatcher);
+             UnpublishCommand.register(this.dispatcher);
+diff --git a/net/minecraft/server/Bootstrap.java b/net/minecraft/server/Bootstrap.java
+index d3ac1fa9ee37079f575ab8004f629f8231f08628..6c3b3e7dd498ce394ddf5a9a15f73389ee17cedb 100644
+--- a/net/minecraft/server/Bootstrap.java
++++ b/net/minecraft/server/Bootstrap.java
+@@ -50,6 +50,7 @@ public class Bootstrap {
+             }
+ 
+             io.canvasmc.canvas.GlobalConfiguration.init(); // Canvas - Rebrand - load global configuration
++            io.foliagemc.FoliageMC.bootstrap();
+             FireBlock.bootStrap();
+             if (EntityType.getKey(EntityTypes.PLAYER) == null) {
+                 throw new IllegalStateException("Failed loading EntityTypes");
