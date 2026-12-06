@@ -23,3 +23,5 @@ Decisions made without the owner present. One line each: date, phase, decision, 
 - 2026-12-06 P5: Routed sync tasks that exceed the per-plugin cap throw to the caller. Reason: BukkitScheduler has no rejection channel; throwing plus a log line is visible, a silent drop is not.
 - 2026-12-06 P6: Chunk lanes not implemented; `/foliagemc lanes` reports "not available in this build". Reason: block entities measured at 0.04–0.4% CPU (Phase 1); the gain ceiling is below measurement noise, and lanes add a new concurrency surface.
 - 2026-12-06 P7: Tick budget ships as `observe` only (count over-budget region ticks); no deferral of any system. Reason: no measured load ran below 20 TPS, so deferral has no tested benefit and changes gameplay timing.
+- 2026-12-06 P8: Reverted the allocation-free swept-box collision check. Reason: equivalent to vanilla in 400k-case test, but entity benchmark showed no gain beyond ~20% run-to-run noise.
+- 2026-12-06 P8: Merged upstream Canvas 7b8da22 (weaver 2.5.3, resource-factory 1.5.0, Gradle 9.9.3). Reason: tooling-only update, no server code.

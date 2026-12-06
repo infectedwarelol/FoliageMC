@@ -20,6 +20,12 @@
 - MSPT: single run each, no variance measured. The 7% mean difference is not claimed as a gain.
 - Raw data: `benchmarks/results/2026-12-06-phase8-waypoints/`.
 
+## Tried and reverted: allocation-free swept-box check in `checkInsideBlocks`
+- Replaced `AABB.collidedAlongVector` (per-part `AABB.inflate`, `Vec3`, `Optional`) with a primitive-only version for `Entity.collidedWithShapeMovingFrom` and `collidedWithFluid`.
+- Differential unit test: 400,000 random and grid-aligned cases, identical results to vanilla.
+- Benchmark, 1500 cows, 90 s: Phase 4 jar 12.94 ms mean, waypoint jar (same entity code) 15.88 ms, collision jar 16.41 ms. `Vec3.add` allocation share 7.53% → 6.21%, `AABB.inflate` 5.07% → 4.65%. Two identical code paths differ by 23%, so the change is inside noise.
+- Reverted per the "no gain, no change" rule. Raw data: `benchmarks/results/2026-12-06-phase8-collisions/`.
+
 ## Not done
-- `pushEntities` broad phase and `checkInsideBlocks` early exit: not built. Both need a block-change stamp or a broad-phase cache with vanilla-identical results; no differential harness for entity physics exists yet. Gain: not measured.
+- `pushEntities` broad phase: cost is `AABB.intersects` inside Moonrise's section lookup; no change found that keeps vanilla push order. Gain: not measured.
 - Memory and networking: no change; config files hold no keys.
