@@ -14,6 +14,10 @@ const seed = Number(process.env.BOT_SEED || 12345)
 const protocolVersion = Number(process.env.BOT_PROTOCOL || 777)
 const joinIntervalMs = Number(process.env.BOT_JOIN_INTERVAL_MS || 200)
 const moveIntervalMs = Number(process.env.BOT_MOVE_INTERVAL_MS || 50)
+const chatIntervalMs = Number(process.env.BOT_CHAT_INTERVAL_MS || 0)
+const commandIntervalMs = Number(process.env.BOT_COMMAND_INTERVAL_MS || 0)
+const chatLines = ['hello', 'anyone here?', 'nice build', 'gg', 'where is spawn', 'lag check', 'brb', 'trading diamonds', 'whats the seed', 'lol']
+const commandLines = ['list', 'help', 'me is exploring', 'msg bot0 hi', 'help 2']
 const packetsReport = process.env.BOT_PACKETS
 const namePrefix = process.env.BOT_PREFIX || 'bot'
 
@@ -62,6 +66,8 @@ const ids = {
   playConfigurationAcknowledgedOut: packetId('play', 'serverbound', 'configuration_acknowledged'),
   playKeepAliveOut: packetId('play', 'serverbound', 'keep_alive'),
   playMoveOut: packetId('play', 'serverbound', 'move_player_pos'),
+  playChatOut: packetId('play', 'serverbound', 'chat'),
+  playChatCommandOut: packetId('play', 'serverbound', 'chat_command'),
   playPongOut: packetId('play', 'serverbound', 'pong'),
   playLoadedOut: packetId('play', 'serverbound', 'player_loaded'),
   playClientTickEndOut: packetId('play', 'serverbound', 'client_tick_end')
@@ -114,7 +120,7 @@ function offlineUuid (name) {
   return hash
 }
 
-const stats = { requested: count, connected: 0, playing: 0, moved: 0, disconnected: 0, errors: 0, packetsSent: 0, waypointPackets: { track: 0, untrack: 0, update: 0 }, disconnectReasons: {} }
+const stats = { requested: count, connected: 0, playing: 0, moved: 0, disconnected: 0, errors: 0, packetsSent: 0, chats: 0, commands: 0, teleports: 0, waypointPackets: { track: 0, untrack: 0, update: 0 }, disconnectReasons: {} }
 
 class Bot {
   constructor (index) {
@@ -125,6 +131,8 @@ class Bot {
     this.pending = Buffer.alloc(0)
     this.position = null
     this.moveTimer = null
+    this.chatTimer = null
+    this.commandTimer = null
     this.counted = false
     this.anchor = { x: (nextRandom() - 0.5) * radius, z: (nextRandom() - 0.5) * radius }
     this.socket = net.createConnection({ host, port }, () => this.onConnect())
@@ -271,6 +279,10 @@ class Bot {
       const teleport = readVarInt(data, 0)
       const base = teleport.size
       this.position = { x: data.readDoubleBE(base), y: data.readDoubleBE(base + 8), z: data.readDoubleBE(base + 16) }
+      if (this.moveTimer) {
+        this.anchor = { x: this.position.x, z: this.position.z }
+        stats.teleports++
+      }
       const yRot = data.readFloatBE(base + 48)
       const xRot = data.readFloatBE(base + 52)
       const accept = Buffer.alloc(32)
@@ -283,6 +295,12 @@ class Bot {
       if (!this.moveTimer) {
         this.send(ids.playLoadedOut, Buffer.alloc(0))
         this.moveTimer = setInterval(() => this.step(), moveIntervalMs)
+        if (chatIntervalMs > 0) {
+          setTimeout(() => { this.chatTimer = setInterval(() => this.chat(), chatIntervalMs) }, nextRandom() * chatIntervalMs)
+        }
+        if (commandIntervalMs > 0) {
+          setTimeout(() => { this.commandTimer = setInterval(() => this.command(), commandIntervalMs) }, nextRandom() * commandIntervalMs)
+        }
       }
     } else if (id === ids.playStartConfiguration) {
       this.send(ids.playConfigurationAcknowledgedOut, Buffer.alloc(0))
@@ -318,8 +336,25 @@ class Bot {
     stats.moved++
   }
 
+  chat () {
+    const message = Buffer.from(chatLines[Math.floor(nextRandom() * chatLines.length)], 'utf8')
+    const tail = Buffer.alloc(8 + 8 + 1 + 1 + 3 + 1)
+    tail.writeBigInt64BE(BigInt(Date.now()), 0)
+    tail.writeBigInt64BE(BigInt(Math.floor(nextRandom() * 1e15)), 8)
+    this.send(ids.playChatOut, Buffer.concat([encodeVarInt(message.length), message, tail]))
+    stats.chats++
+  }
+
+  command () {
+    const text = Buffer.from(commandLines[Math.floor(nextRandom() * commandLines.length)], 'utf8')
+    this.send(ids.playChatCommandOut, Buffer.concat([encodeVarInt(text.length), text]))
+    stats.commands++
+  }
+
   close () {
     if (this.moveTimer) clearInterval(this.moveTimer)
+    if (this.chatTimer) clearInterval(this.chatTimer)
+    if (this.commandTimer) clearInterval(this.commandTimer)
     this.socket.end()
   }
 }

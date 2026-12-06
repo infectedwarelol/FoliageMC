@@ -43,6 +43,9 @@ public final class FoliageConfig {
         ReloadPolicy.HOT);
     public static final ConfigKey<Integer> TICK_BUDGET_MS = ConfigKey.integer(TICK_BUDGET, "budget.budget-ms", 50, 1, 1000,
         "Per-region tick budget in milliseconds used by observe mode.", ReloadPolicy.HOT);
+    public static final ConfigKey<Integer> LOCATOR_BAR_UPDATE_INTERVAL = ConfigKey.integer(NETWORKING, "locator-bar.update-interval-ticks", 1, 1, 100,
+        "Minimum ticks between locator bar (waypoint) updates sent for one moving player. 1 matches vanilla: every movement updates every other player's locator bar, which costs players squared per tick. Higher values cap that cost; a pending update is always sent once the interval passes.",
+        ReloadPolicy.HOT);
     public static final ConfigKey<Boolean> DIAGNOSTICS_LOG_CONFIG_PROBLEMS = ConfigKey.bool(DIAGNOSTICS, "config.log-problems-on-load", true,
         "Log every invalid or ignored configuration value when FoliageMC configuration loads or reloads.", ReloadPolicy.HOT);
 
@@ -54,7 +57,7 @@ public final class FoliageConfig {
         spec(TICK_BUDGET, "FoliageMC tick budget settings. Budgeting is off by default.", TICK_BUDGET_MODE, TICK_BUDGET_MS),
         spec(PLUGIN_COMPATIBILITY, "FoliageMC plugin compatibility settings."),
         spec(MEMORY, "FoliageMC memory settings."),
-        spec(NETWORKING, "FoliageMC networking settings."),
+        spec(NETWORKING, "FoliageMC networking settings.", LOCATOR_BAR_UPDATE_INTERVAL),
         spec(DIAGNOSTICS, "FoliageMC diagnostics settings.", DIAGNOSTICS_LOG_CONFIG_PROBLEMS)
     );
 

@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 22:46:34 +0200
+Subject: [PATCH] FoliageMC-Networking-LocatorBarThrottle
+
+
+diff --git a/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java b/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
+index edf34cc3efc70cd63dfd8a561cf6ecfd091416c2..2a5b117df33f5176640e388744a53d0c8960e437 100644
+--- a/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
++++ b/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
+@@ -88,6 +88,7 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+         // so we can safely cast to that
+ 
+         final LivingEntity updating = (LivingEntity) waypoint;
++        if (!updating.foliage$waypointThrottle.allowBroadcast(updating)) return;
+         final java.util.function.Consumer<ServerPlayer> update = entityPlayer -> updateWaypoint(waypoint, entityPlayer);
+ 
+         for (final ServerPlayer trackedPlayer : players) {
+@@ -130,6 +131,7 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+     @Override
+     public void updatePlayer(final ServerPlayer player) {
+         if (isLocatorBarDisabled()) return;
++        if (!player.foliage$waypointThrottle.allowRefresh(player)) return;
+         player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
+             final Object2ObjectMap<WaypointTransmitter, WaypointTransmitter.Connection> map = player.canvas$activeWaypoints;
+             // only contains null entries if has fewer callbacks than active waypoints
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 54938ed3d9a5ccf958b3bdbfd2c88cdd1be30755..c907aed4765f3bc89890972765d557500906d6bc 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -154,6 +154,7 @@ import org.bukkit.event.entity.EntityResurrectEvent;
+ 
+ public abstract class LivingEntity extends Entity implements Attackable, WaypointTransmitter {
+     private static final Logger LOGGER = LogUtils.getLogger();
++    public final io.foliagemc.waypoint.WaypointThrottle foliage$waypointThrottle = new io.foliagemc.waypoint.WaypointThrottle();
+     private static final String TAG_ACTIVE_EFFECTS = "active_effects";
+     public static final String TAG_ATTRIBUTES = "attributes";
+     public static final String TAG_SLEEPING_POS = "sleeping_pos";
+@@ -3459,6 +3460,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+     @Override
+     public void tick() {
+         super.tick();
++        if (this.level() instanceof ServerLevel serverLevel) {
++            this.foliage$waypointThrottle.flush(this, serverLevel.getWaypointManager());
++        }
+         this.updatingUsingItem();
+         this.updateSwimAmount();
+         if (!this.level().isClientSide()) {
