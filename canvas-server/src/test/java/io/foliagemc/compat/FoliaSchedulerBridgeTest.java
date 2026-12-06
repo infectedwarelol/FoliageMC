@@ -3,6 +3,7 @@ package io.foliagemc.compat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -184,16 +185,16 @@ class FoliaSchedulerBridgeTest {
     }
 
     private static final class FakeBackend implements SchedulerBackend {
-        private final List<Scheduled> scheduled = new ArrayList<>();
+        private final List<Scheduled> scheduled = new CopyOnWriteArrayList<>();
 
         @Override
-        public synchronized Handle schedule(final Plugin plugin, final boolean sync, final Runnable body, final long delayTicks, final long periodTicks) {
+        public Handle schedule(final Plugin plugin, final boolean sync, final Runnable body, final long delayTicks, final long periodTicks) {
             final Scheduled entry = new Scheduled(sync, body, delayTicks, periodTicks);
             this.scheduled.add(entry);
             return () -> entry.cancelled = true;
         }
 
-        synchronized List<Scheduled> snapshot() {
+        List<Scheduled> snapshot() {
             return new ArrayList<>(this.scheduled);
         }
 
