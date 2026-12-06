@@ -1,0 +1,199 @@
+{
+  "threadFilter": "Region Scheduler Thread",
+  "cpuSamples": 1490,
+  "inclusivePercent": {
+    "region.tick": 67.11,
+    "level.tick": 52.15,
+    "region.tasks": 32.62,
+    "player.handleMove": 30.81,
+    "entity.tick": 23.09,
+    "entity.scheduler": 23.02,
+    "entity.move": 20.87,
+    "chunk.tick": 10.2,
+    "player.doTick": 9.19,
+    "waypoints.updatePlayer": 8.86,
+    "tracking": 8.12,
+    "tracker.update": 4.5,
+    "entity.checkInsideBlocks": 3.69,
+    "entity.ai.goals": 3.15,
+    "entity.collide": 3.02,
+    "entity.sendChanges": 2.75,
+    "entity.ai.brain": 2.68,
+    "collision.blocks": 2.68,
+    "player.tick": 1.81,
+    "entity.fluidInteraction": 1.34,
+    "entity.pushEntities": 1.01,
+    "collision.entities": 0.94,
+    "network.flush": 0.81,
+    "entity.pathfinding": 0.6,
+    "entity.navigation": 0.4,
+    "blockEntities": 0.4,
+    "level.getEntities": 0.4
+  },
+  "selfTop": [
+    {
+      "method": "io.papermc.paper.threadedregions.EntityScheduler.scheduleOrExecute",
+      "percent": 2.68
+    },
+    {
+      "method": "io.canvasmc.canvas.threadedregions.world.waypoints.RegionizedWaypointManager.updateWaypoint",
+      "percent": 2.55
+    },
+    {
+      "method": "ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor",
+      "percent": 2.21
+    },
+    {
+      "method": "io.canvasmc.canvas.threadedregions.world.waypoints.RegionizedWaypointManager.lambda$updatePlayer$0",
+      "percent": 2.08
+    },
+    {
+      "method": "it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap.get",
+      "percent": 2.08
+    },
+    {
+      "method": "it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap.containsKey",
+      "percent": 2.01
+    },
+    {
+      "method": "net.minecraft.world.waypoints.WaypointTransmitter$EntityBlockConnection.isBroken",
+      "percent": 1.95
+    },
+    {
+      "method": "ca.spottedleaf.moonrise.patches.chunk_system.level.entity.ChunkEntitySlices$EntityCollectionBySection.getEntities",
+      "percent": 1.61
+    },
+    {
+      "method": "it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap.remove",
+      "percent": 1.48
+    },
+    {
+      "method": "net.minecraft.server.level.ChunkMap$TrackedEntity.updatePlayer",
+      "percent": 1.34
+    },
+    {
+      "method": "io.canvasmc.canvas.threadedregions.world.waypoints.RegionizedWaypointManager.updateConnection",
+      "percent": 1.34
+    },
+    {
+      "method": "net.minecraft.world.entity.Entity.getX",
+      "percent": 1.21
+    },
+    {
+      "method": "org.bukkit.craftbukkit.entity.CraftPlayer.canSeeNMS",
+      "percent": 1.21
+    },
+    {
+      "method": "ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.getNode",
+      "percent": 1.14
+    },
+    {
+      "method": "net.minecraft.server.network.ServerCommonPacketListenerImpl.send",
+      "percent": 1.07
+    },
+    {
+      "method": "net.minecraft.world.level.biome.BiomeManager.getBiome",
+      "percent": 1.07
+    },
+    {
+      "method": "net.minecraft.world.level.chunk.PalettedContainer.get",
+      "percent": 0.87
+    },
+    {
+      "method": "net.minecraft.network.Connection.send",
+      "percent": 0.81
+    },
+    {
+      "method": "net.minecraft.world.level.NaturalSpawner.spawnForChunk",
+      "percent": 0.81
+    },
+    {
+      "method": "ca.spottedleaf.moonrise.patches.fast_palette.FastHashMapPalette.valueFor",
+      "percent": 0.74
+    }
+  ],
+  "allocationSampledBytes": 2828688576,
+  "allocationRateMiBPerSecond": 43.51,
+  "allocationTop": [
+    {
+      "site": "io.canvasmc.canvas.threadedregions.world.waypoints.RegionizedWaypointManager.lambda$updatePlayer$0",
+      "percent": 13.22
+    },
+    {
+      "site": "io.canvasmc.canvas.threadedregions.world.waypoints.RegionizedWaypointManager.updateWaypoint",
+      "percent": 9.46
+    },
+    {
+      "site": "net.minecraft.network.Connection$PacketSendAction.<init>",
+      "percent": 4.64
+    },
+    {
+      "site": "ca.spottedleaf.moonrise.patches.chunk_system.level.entity.ChunkEntitySlices$EntityCollectionBySection.getEntities",
+      "percent": 4.41
+    },
+    {
+      "site": "net.minecraft.network.Connection.send",
+      "percent": 4.38
+    },
+    {
+      "site": "ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue.offer",
+      "percent": 4.32
+    },
+    {
+      "site": "net.minecraft.world.phys.AABB.inflate",
+      "percent": 4.1
+    },
+    {
+      "site": "net.minecraft.world.level.BlockGetter.forEachBlockIntersectedBetween",
+      "percent": 3.3
+    },
+    {
+      "site": "net.minecraft.network.Connection.processQueue",
+      "percent": 2.89
+    },
+    {
+      "site": "net.minecraft.world.phys.Vec3.add",
+      "percent": 2.7
+    },
+    {
+      "site": "net.minecraft.world.level.chunk.DataLayer.copy",
+      "percent": 2.6
+    },
+    {
+      "site": "net.minecraft.network.Connection$WrappedConsumer.<init>",
+      "percent": 2.58
+    },
+    {
+      "site": "ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray.toVanillaNibble",
+      "percent": 2.32
+    },
+    {
+      "site": "net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData.<init>",
+      "percent": 2.29
+    },
+    {
+      "site": "net.minecraft.world.entity.EntityDimensions.makeBoundingBox",
+      "percent": 2.05
+    },
+    {
+      "site": "net.minecraft.world.entity.Entity.checkInsideBlocks",
+      "percent": 1.99
+    },
+    {
+      "site": "net.minecraft.world.phys.AABB.move",
+      "percent": 1.88
+    },
+    {
+      "site": "net.minecraft.world.waypoints.TrackedWaypoint.setPosition",
+      "percent": 1.41
+    },
+    {
+      "site": "com.mojang.datafixers.util.Either.left",
+      "percent": 1.17
+    },
+    {
+      "site": "ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.getCollisionsForBlocksOrWorldBorder",
+      "percent": 1.03
+    }
+  ]
+}
