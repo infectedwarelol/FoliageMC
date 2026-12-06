@@ -1,0 +1,5 @@
+    16.0% util at 7.99 MSPT at 20.00 TPS
+    9.7% util at 4.86 MSPT at 20.00 TPS
+[20:18:47 INFO]:  #3 world chunk 250,0 | mspt mean 10.50 p50 10.16 p95 16.98 p99 20.24 max 31.06 (1201 ticks) | ewma 7.03 ms | util 21.0% | tps 20.00 | chunks 81 entities 1251 players 0
+[20:18:47 INFO]:  #0 world chunk 0,0 | mspt mean 7.24 p50 6.62 p95 13.58 p99 17.69 max 23.87 (1201 ticks) | ewma 4.50 ms | util 14.5% | tps 20.00 | chunks 81 entities 1207 players 0
+[20:18:47 INFO]:  Tick threads 1 (AFFINITY)

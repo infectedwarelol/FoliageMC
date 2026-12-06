@@ -17,3 +17,4 @@ Decisions made without the owner present. One line each: date, phase, decision, 
 - 2026-12-06 P3: FoliageMC classes live as plain sources in `canvas-server/src/main/java/io/foliagemc`; only hooks into generated sources are patches. Reason: matches how Canvas keeps `io.canvasmc.canvas` and keeps patches small.
 - 2026-12-06 P3: Metrics reuse Folia's per-region `TickData` windows for percentiles; only the EWMA needs a new hook. Reason: `TickData` already records every tick, and its raw data is sorted so it cannot feed an EWMA.
 - 2026-12-06 P3: Patch marker comments are not added to FoliageMC hunks. Reason: owner's rule forbids code comments; patch file names (`FoliageMC-*`) identify the changes.
+- 2026-12-06 P4: Kept Canvas's tick-thread default. Reason: 1 vs 2 threads on a two-region load showed no consistent gain (p95/p99 worse with 2); see `docs/reports/phase-4.md`.
