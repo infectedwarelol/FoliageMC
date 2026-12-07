@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 06:16:03 +0200
+Subject: [PATCH] FoliageMC-Spawning-NearbyPlayerLookup
+
+
+diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
+index 69b8584ba9c3d7dae009cbf1dd25f5e2cd327eb6..e81c6e988decf5815819d36383d4d453b494497d 100644
+--- a/net/minecraft/world/level/NaturalSpawner.java
++++ b/net/minecraft/world/level/NaturalSpawner.java
+@@ -444,10 +444,36 @@ public final class NaturalSpawner {
+         }
+     }
+ 
++    private static final double FOLIAGE_EXACT_NEARBY_DISTANCE_SQR = (double) (ca.spottedleaf.moonrise.patches.chunk_tick_iteration.ChunkTickConstants.PLAYER_SPAWN_TRACK_RANGE * 16) * (ca.spottedleaf.moonrise.patches.chunk_tick_iteration.ChunkTickConstants.PLAYER_SPAWN_TRACK_RANGE * 16);
++
+     // Canvas start - cheaper nearest player check for spawning
+     private static double canvas$nearestPlayerDistanceSqr(
+         final io.papermc.paper.threadedregions.RegionizedWorldData regionizedWorldData, final double x, final double y, final double z
+     ) {
++        final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.server.level.ServerPlayer> nearbyPlayers = regionizedWorldData.getNearbyPlayers().getPlayersByBlock(
++            net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z), ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.SPAWN_RANGE
++        );
++        if (nearbyPlayers != null) {
++            final net.minecraft.server.level.ServerPlayer[] candidates = nearbyPlayers.getRawDataUnchecked();
++            final int candidateCount = nearbyPlayers.size();
++            double nearestNearby = -1.0;
++            for (int index = 0; index < candidateCount; index++) {
++                final net.minecraft.server.level.ServerPlayer player = candidates[index];
++                final double dx = player.getX() - x;
++                final double dy = player.getY() - y;
++                final double dz = player.getZ() - z;
++                final double distance = dx * dx + dy * dy + dz * dz;
++                if ((nearestNearby == -1.0 || distance < nearestNearby) && !player.isSpectator()) {
++                    nearestNearby = distance;
++                    if (distance <= 576.0) {
++                        return distance;
++                    }
++                }
++            }
++            if (nearestNearby != -1.0 && nearestNearby <= FOLIAGE_EXACT_NEARBY_DISTANCE_SQR) {
++                return nearestNearby;
++            }
++        }
+         double nearest = -1.0;
+         for (final net.minecraft.server.level.ServerPlayer player : regionizedWorldData.getLocalPlayers()) {
+             if (player.isSpectator()) {
