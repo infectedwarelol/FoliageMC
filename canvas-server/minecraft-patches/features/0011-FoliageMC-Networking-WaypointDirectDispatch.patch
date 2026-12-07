@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: infectedwarelol <345336994+infectedwarelol@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 15:36:32 +0200
+Subject: [PATCH] FoliageMC-Networking-WaypointDirectDispatch
+
+
+diff --git a/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java b/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
+index 2a5b117df33f5176640e388744a53d0c8960e437..7b10e7246bf63933892e97dfb5c7e1e3b4b532fa 100644
+--- a/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
++++ b/io/canvasmc/canvas/threadedregions/world/waypoints/RegionizedWaypointManager.java
+@@ -94,11 +94,15 @@ public class RegionizedWaypointManager extends ServerWaypointManager {
+         for (final ServerPlayer trackedPlayer : players) {
+             if (trackedPlayer == updating) continue;
+ 
+-            if (updating.distanceTo(trackedPlayer) > 332.0F && !shouldScheduleBasedOnDistance(updating, trackedPlayer)) {
++            if (updating.distanceToSqr(trackedPlayer) > 110224.0 && !shouldScheduleBasedOnDistance(updating, trackedPlayer)) {
+                 continue;
+             }
+ 
+-            trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute(update);
++            if (!trackedPlayer.isRemoved() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(trackedPlayer)) {
++                updateWaypoint(waypoint, trackedPlayer);
++            } else {
++                trackedPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute(update);
++            }
+         }
+     }
+ 
