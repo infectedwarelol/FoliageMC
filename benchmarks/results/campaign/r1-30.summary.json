@@ -1,0 +1,1 @@
+{"tag": "r1-30", "gc": {"count": 0, "totalPauseMs": 0, "maxPauseMs": 0, "byName": {}}, "heapAfterGcMiB": {"max": null, "last": null}, "regionSamples": 0, "container": {"cpuPercentMean": 405, "cpuPercentMax": 687, "rssMiBMax": 36997}, "watchdogReports": 0}

@@ -40,20 +40,22 @@ Other tasks:
 
 ## Benchmark results
 
-Host: i5-6500, 4 cores, 15 GiB RAM, JDK 25. Bots and server on the same host. Single runs; variance not measured. Raw data in [benchmarks/results](benchmarks/results).
+Host: Ryzen 9 9950X (32 threads), 186 GB RAM, 40 GB container (36 GB heap), 12 region threads, Java 25, view and simulation distance 10, pre-generated world, TAB + ViaVersion + Chunky. 30 scenarios with raw-protocol bots, one run each, variance not measured. Full report: [docs/reports/benchmark-campaign.md](docs/reports/benchmark-campaign.md). Raw data: [benchmarks/results/campaign](benchmarks/results/campaign).
 
-| Scenario | Build | Region MSPT mean | p95 | p99 | Note |
-|---|---|---|---|---|---|
-| 1500 cows, 1 region | Canvas baseline (Phase 1) | 16.94 | not measured | not measured | |
-| 50 players, 1 region | Canvas baseline (Phase 1) | 12.14 | not measured | not measured | |
-| 50 players, 1 region | before waypoint patch | 24.22 | 35.56 | 40.45 | |
-| 50 players, 1 region | after waypoint patch | 22.52 | 33.00 | 37.15 | same waypoint update packets; one allocation site removed |
-| 1500 cows, 1 region | Phase 4 build | 12.94 | 23.70 | 27.44 | |
-| 1500 cows, 1 region | waypoint build | 15.88 | 26.44 | 30.88 | entity path unchanged vs row above: shows run-to-run noise |
-| 1500 cows, 1 region | collision patch (reverted) | 16.41 | 28.11 | 31.44 | no gain over noise |
-| 2 regions, 1 vs 2 tick threads | Phase 4 | see [report](docs/reports/phase-4.md) | | | no consistent gain |
+Main bottleneck found: natural spawning scanned every player in the region on each spawn attempt. Patch 0010 looks up nearby players first and gives the same spawn results.
 
-Run-to-run noise on this host is about 20% of MSPT, so no MSPT speedup is claimed. Details: [docs/reports](docs/reports).
+| Scenario | Bots | Worst region MSPT max, before | after | Min TPS before -> after |
+|---|---|---|---|---|
+| walk | 100 | 88.2 | 42.0 | 11.4 -> 19.8 |
+| spread teleports | 100 | 327.7 | 210.8 | 3.0 -> 4.68 |
+| mixed SMP | 300 | 194.2 | 84.9 | 4.51 -> 11.75 |
+| mixed SMP | 500 | 939.5 | 424.7 | 1.01 -> 2.35 |
+| spread teleports | 300 | 1129.1 | 590.6 | 0.86 -> 1.66 |
+| extreme mixed | 600 | 1570.9 | 445.0 | 0.63 -> 2.24 |
+
+60 min soak, 300 bots, mixed load: worst region MSPT p50 52.9, p95 83.1; no MSPT drift, no memory growth, 0 watchdog reports. Open issue: groups of bots were kicked for keepalive timeout during the soaks (see report).
+
+Players spread out so that their regions merge are limited by Folia's one-thread-per-region model (spread teleports 300 and 500 bots).
 
 ## Reporting problems
 
