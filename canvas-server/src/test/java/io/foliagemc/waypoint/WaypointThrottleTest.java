@@ -45,4 +45,34 @@ class WaypointThrottleTest {
         assertTrue(throttle.allowBroadcast(0, 100));
         assertTrue(new WaypointThrottle().allowRefresh(0, 100));
     }
+
+    @Test
+    void unchangedPositionSkipsUntilForcedRefresh() {
+        final WaypointThrottle throttle = new WaypointThrottle();
+        assertTrue(throttle.allowBroadcast(0, 5, 42L));
+        long tick = 5;
+        for (int skip = 0; skip < WaypointThrottle.MAX_UNCHANGED_SKIPS; skip++, tick += 5) {
+            assertFalse(throttle.allowBroadcast(tick, 5, 42L));
+            assertFalse(throttle.broadcastDue(tick, 5));
+        }
+        assertTrue(throttle.allowBroadcast(tick, 5, 42L));
+        assertTrue(throttle.allowBroadcast(tick + 5, 5, 43L));
+    }
+
+    @Test
+    void movedPositionIsAlwaysSent() {
+        final WaypointThrottle throttle = new WaypointThrottle();
+        for (long tick = 0, position = 0; tick < 100; tick += 5, position++) {
+            assertTrue(throttle.allowRefresh(tick, 5, position));
+        }
+    }
+
+    @Test
+    void intervalOneIgnoresPosition() {
+        final WaypointThrottle throttle = new WaypointThrottle();
+        for (long tick = 0; tick < 50; tick++) {
+            assertTrue(throttle.allowBroadcast(tick, 1, 7L));
+            assertTrue(throttle.allowRefresh(tick, 1, 7L));
+        }
+    }
 }
