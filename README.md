@@ -78,10 +78,45 @@ Between FoliageMC builds on #28, the r3 -> r4 -> r5 differences (131-141 MSPT me
 | 0010 spawning lookup | nearest-player check uses region `NearbyPlayers` first | top hot spot removed from the spawn path |
 | 0011 waypoint dispatch | same-thread waypoint updates skip the entity-scheduler lock; squared distance | within noise on #28 and #29 |
 
+### Phase 2: locator bar and region distribution (7 Dec 2026, 90 min)
+
+Scenario 29 below is the same 800-bot extreme mixed load. Scenario 31 is identical, except that every bot is first teleported to one of 16 clusters 2000 blocks from spawn, testing distributed players. All runs use grid-exponent 4 unless noted; samples cover 120 s.
+
+| Run | Build | Scenario | Bots logged in | Worst region MSPT mean | peak | Min TPS | Regions |
+|---|---|---|---|---|---|---|---|
+| r5 | r5 | 29 concentrated | 739 | 306.4 | 318.2 | 3.12 | 3 |
+| r5b | r5 | 29 concentrated | 688 | 305.0 | 468.6 | 2.04 | 1 |
+| r6 | r6 | 29 concentrated | 624 | 200.0 | 242.3 | 3.90 | 1 |
+| r6b | r6 | 29 concentrated | 607 | 245.7 | 560.3 | 1.82 | 3 |
+| d5 | r5 | 31 distributed | 779 | 223.1 | 238.5 | 4.16 | 1 |
+| d5g2 | r5, grid-exponent 2 | 31 distributed | 755 | 193.7 | 220.7 | 4.96 | 2 |
+| r6 | r6 | 31 distributed | 627 | 120.0 | 143.5 | 6.95 | 1 |
+
+Container CPU averaged 4.3-5.3 cores and RSS stayed at 37.2 GB (pre-touched 36 GB heap). GC: 83-88 collections per run, max pause 103-215 ms.
+
+**Result:** the 65 MSPT / 17 TPS target was not met. Between 112 and 193 of the 800 bots time out during login on every run, on both builds, so the player count differs from run to run. Because of that, **no r6 speedup is claimed.** Lower MSPT on r6 matches fewer players logged in, and the two r6 runs of #29 differ by 23%.
+
+**Change in r6 (kept: tested, no regression seen):** the locator-bar throttle skips a waypoint broadcast or receiver refresh when the entity's block position has not changed since the last one, and forces one at least every 20 intervals. It only applies when `locator-bar.update-interval-ticks` > 1, and the default of 1 is unchanged. Tests: `WaypointThrottleTest`, 7 cases.
+
+**Why bots land in one region:** the clusters are about 49 chunks apart. Folia merges regions whose loaded areas come within its minimum empty-section radius (8 chunks) plus view distance (10). Grid-exponent 2 produced only 2 regions. Killed bots respawn at spawn, which pulls players back together. Even with players spread out, the setup keeps one region, so region saturation, not generic server speed, is the limit.
+
+**Investigated and rejected:**
+- Connection packet-queue locking: flushing is already suspended for the whole region tick, so the `MultiThreadedQueue` cost is real packet volume.
+- Hoisting tracker range out of the per-player loop: `getEffectiveRange` is already cheap without passengers.
+- Incremental entity-tracker visibility: would change vanish/visibility semantics; not done.
+
+**Remaining bottlenecks (JFR, r6 #29):** entity tracker `TrackedEntity.updatePlayer` 17% (O(players in view²)), packet queue draining about 10%, locator bar, natural spawning.
+
+**Next highest-impact work:**
+1. Find why logins time out at 800 bots (login/configuration path or the bot client), so runs are comparable.
+2. Run several repetitions per build.
+3. Batch entity-tracker visibility per chunk section.
+4. Benchmark a workload whose clusters lie beyond Folia's merge distance.
+
 ### Corrections, skipped tests and stability
 
 - Results before 7 Dec 13:30 UTC (rounds r1-r3 in the report) are not comparable: bot player data persisted between scenarios, so bots rejoined scattered across the map. The harness now clears `bench-world/players` before each scenario.
-- Skipped because of the 1-hour deadline: the full 30-scenario rerun on the clean harness, chunk-generation and exploration reruns, the stock Canvas runs below 800 bots, and the overnight soak.
+- Skipped because of the deadlines: the full 30-scenario rerun on the clean harness, chunk-generation and exploration reruns, the stock Canvas runs below 800 bots, and the overnight soak.
 - Earlier 60 min soaks (300 bots, JFR off, old harness) completed with flat memory and no MSPT drift. Some bot groups were kicked for keepalive timeout; the cause was not found. With JFR recording, the server process exited at about 24 min, twice.
 - Test suite: 10,318 tests, 1 failure (`ShapelessRecipeMatchTest.predicate_plusRegular_renamedSatisfiesPredicateOnly`, recipe code that no FoliageMC patch touches; not checked against upstream). `inspect.sh`: 0 errors, 0 warnings.
 

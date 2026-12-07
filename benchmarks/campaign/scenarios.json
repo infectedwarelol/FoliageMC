@@ -472,5 +472,31 @@
    "range": 2000,
    "clusters": 6
   }
+ },
+ {
+  "id": 31,
+  "name": "distributed extreme mixed 800",
+  "bots": 800,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 16,
+   "spreadAtStart": true
+  }
  }
 ]
