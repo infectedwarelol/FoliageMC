@@ -40,22 +40,50 @@ Other tasks:
 
 ## Benchmark results
 
-Host: Ryzen 9 9950X (32 threads), 186 GB RAM, 40 GB container (36 GB heap), 12 region threads, Java 25, view and simulation distance 10, pre-generated world, TAB + ViaVersion + Chunky. 30 scenarios with raw-protocol bots, one run each, variance not measured. Full report: [docs/reports/benchmark-campaign.md](docs/reports/benchmark-campaign.md). Raw data: [benchmarks/results/campaign](benchmarks/results/campaign).
+Host: Ryzen 9 9950X (32 threads), 186 GB RAM, Docker under Calagopus. Server container: 40 GB limit, 36 GB heap, 12 region threads, Java 25, view and simulation distance 10, world pre-generated to a 3000-block radius, plugins TAB, ViaVersion and Chunky. Load comes from raw-protocol bots plus RCON actions: chat, commands, teleports, block place/break, inventory, kills and respawns, zombie fights, mob spawning, PvP damage and plugin commands. Each scenario ran once and variance was not measured. Each sample covers 120 s of measurement after the bots finish joining (105 s for r5 #28). Raw data: [benchmarks/results/campaign](benchmarks/results/campaign). Full method and history: [docs/reports/benchmark-campaign.md](docs/reports/benchmark-campaign.md).
 
-Main bottleneck found: natural spawning scanned every player in the region on each spawn attempt. Patch 0010 looks up nearby players first and gives the same spawn results.
+### Final comparison (clean harness, 7 Dec 2026)
 
-| Scenario | Bots | Worst region MSPT max, before | after | Min TPS before -> after |
-|---|---|---|---|---|
-| walk | 100 | 88.2 | 42.0 | 11.4 -> 19.8 |
-| spread teleports | 100 | 327.7 | 210.8 | 3.0 -> 4.68 |
-| mixed SMP | 300 | 194.2 | 84.9 | 4.51 -> 11.75 |
-| mixed SMP | 500 | 939.5 | 424.7 | 1.01 -> 2.35 |
-| spread teleports | 300 | 1129.1 | 590.6 | 0.86 -> 1.66 |
-| extreme mixed | 600 | 1570.9 | 445.0 | 0.63 -> 2.24 |
+"Worst region MSPT" means the slowest region in each `/tps` sample.
 
-60 min soak, 300 bots, mixed load: worst region MSPT p50 52.9, p95 83.1; no MSPT drift, no memory growth, 0 watchdog reports. Open issue: groups of bots were kicked for keepalive timeout during the soaks (see report).
+| # | Workload | Bots | Build | Worst region MSPT mean | peak | Min TPS | Bots online at end |
+|---|---|---|---|---|---|---|---|
+| 2 | walk | 50 | FoliageMC r4 | 5.3 | 5.7 | 20.0 | 50 |
+| 21 | mixed SMP | 300 | FoliageMC r4 | 34.4 | 40.4 | 19.93 | 300 |
+| 28 | extreme mixed | 600 | FoliageMC r3 | 140.6 | 189.7 | 5.24 | 600 |
+| 28 | extreme mixed | 600 | FoliageMC r4 | 131.3 | 140.5 | 7.10 | 600 |
+| 28 | extreme mixed | 600 | FoliageMC r5 | 138.0 | 167.2 | 5.84 | 599 |
+| 29 | extreme mixed (largest) | 800 | stock Canvas | 22,274.9 | 28,935.5 | 0.03 | 573 |
+| 29 | extreme mixed (largest) | 800 | FoliageMC r4 | 270.0 | 362.6 | 2.76 | 652 |
+| 29 | extreme mixed (largest) | 800 | FoliageMC r5 | 306.4 | 318.2 | 3.12 | 739 |
 
-Players spread out so that their regions merge are limited by Folia's one-thread-per-region model (spread teleports 300 and 500 bots).
+Measured on the largest benchmark (#29): stock Canvas 22,275 MSPT mean against FoliageMC 270-306 MSPT, about 73-82x less tick time. Most of the gain comes from the locator-bar throttle: stock Canvas sends waypoint updates for every pair of players every tick.
+
+**The 65 MSPT maximum and 17 TPS minimum targets were not met on the largest benchmark.** The best peak was 318 MSPT and the best minimum TPS was 3.1. At 300 bots (#21) the server held 20 TPS with a 40 MSPT peak.
+
+Between FoliageMC builds on #28, the r3 -> r4 -> r5 differences (131-141 MSPT mean) are within single-run noise. No speedup is claimed from the r4/r5 patches.
+
+### Why the largest benchmark misses the target
+
+- Most of the 600-800 bots never leave spawn during the run: about 240 teleports are issued per run, and kills send bots back to spawn. About 450-750 players end up in one Folia region, and a region ticks on one thread.
+- Hot spots on that thread (JFR, r4 #28): entity tracker `ChunkMap$TrackedEntity.updatePlayer` 13% (vanilla visibility work, O(players²) when everyone is in view), locator bar 12% (O(players²) by design, already throttled), entity-scheduler cross-region queues 8.5%, natural spawning 7%.
+- Getting under 65 MSPT here would mean spreading players over more regions or changing vanilla visibility and locator-bar semantics. Neither was done.
+
+### Optimizations in FoliageMC
+
+| Patch | What it does | Measured effect |
+|---|---|---|
+| 0007/0008 locator bar | allocation cleanup; configurable update throttle (`locator-bar.update-interval-ticks`, 5 on SMP) | removes the stock Canvas collapse (22 s/tick at 800 players) |
+| 0009 targeting prefilter | skips out-of-range entities in nearest-target search | same results; 1M-case test |
+| 0010 spawning lookup | nearest-player check uses region `NearbyPlayers` first | top hot spot removed from the spawn path |
+| 0011 waypoint dispatch | same-thread waypoint updates skip the entity-scheduler lock; squared distance | within noise on #28 and #29 |
+
+### Corrections, skipped tests and stability
+
+- Results before 7 Dec 13:30 UTC (rounds r1-r3 in the report) are not comparable: bot player data persisted between scenarios, so bots rejoined scattered across the map. The harness now clears `bench-world/players` before each scenario.
+- Skipped because of the 1-hour deadline: the full 30-scenario rerun on the clean harness, chunk-generation and exploration reruns, the stock Canvas runs below 800 bots, and the overnight soak.
+- Earlier 60 min soaks (300 bots, JFR off, old harness) completed with flat memory and no MSPT drift. Some bot groups were kicked for keepalive timeout; the cause was not found. With JFR recording, the server process exited at about 24 min, twice.
+- Test suite: 10,318 tests, 1 failure (`ShapelessRecipeMatchTest.predicate_plusRegular_renamedSatisfiesPredicateOnly`, recipe code that no FoliageMC patch touches; not checked against upstream). `inspect.sh`: 0 errors, 0 warnings.
 
 ## Reporting problems
 
