@@ -27,3 +27,9 @@ Decisions made without the owner present. One line each: date, phase, decision, 
 - 2026-12-06 P8: Merged upstream Canvas 7b8da22 (weaver 2.5.3, resource-factory 1.5.0, Gradle 9.9.3). Reason: tooling-only update, no server code.
 - 2026-12-06 P8: Added `networking.yml locator-bar.update-interval-ticks` (default 1 = vanilla). Reason: on the SMP test server, 500 players made every movement update every other player's locator bar (O(players²) per tick, ~75% of region CPU, 5 s+ watchdog stalls). The throttle caps broadcasts and refreshes per player and always delivers the pending update when the interval passes. Default stays vanilla; large servers set 4–5.
 - 2026-12-06 P9: The SMP panel server (Ryzen 9 9950X) is the main benchmark host. Tests run on a copy of its world (`bench-world`), pre-generated with Chunky to a 3000-block radius so results measure server load, not first-time world generation.
+
+## Spawning nearest-player lookup (patch 0010)
+- The SMP campaign showed NaturalSpawner's per-attempt scan of all region players as the top hot spot at 100+ players.
+- Chosen: region NearbyPlayers SPAWN_RANGE lookup first; the full scan runs only when no player is within 128 blocks. Exact for every threshold the callers use (24 blocks, 128-block despawn distance).
+- Rejected: per-chunk per-tick distance cache, because it changes spawn results near those thresholds.
+- Benchmark soaks run with JFR off: a 60 min JFR recording made the server process exit at ~24 min, twice.

@@ -1,0 +1,476 @@
+[
+ {
+  "id": 1,
+  "name": "idle baseline",
+  "bots": 0,
+  "measure": 60
+ },
+ {
+  "id": 2,
+  "name": "walk 50",
+  "bots": 50,
+  "measure": 120
+ },
+ {
+  "id": 3,
+  "name": "walk 100",
+  "bots": 100,
+  "measure": 120
+ },
+ {
+  "id": 4,
+  "name": "join/leave churn 100",
+  "bots": 100,
+  "measure": 120,
+  "session": 40
+ },
+ {
+  "id": 5,
+  "name": "chat + commands 100",
+  "bots": 100,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000
+ },
+ {
+  "id": 6,
+  "name": "clustered teleports 100",
+  "bots": 100,
+  "measure": 120,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 5
+  }
+ },
+ {
+  "id": 7,
+  "name": "spread teleports 100",
+  "bots": 100,
+  "measure": 120,
+  "tp": {
+   "mode": "spread",
+   "intervalMs": 500,
+   "range": 2800
+  }
+ },
+ {
+  "id": 8,
+  "name": "place/break blocks 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "blocks"
+  ],
+  "actionMs": 50
+ },
+ {
+  "id": 9,
+  "name": "inventory 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "inventory"
+  ],
+  "actionMs": 50
+ },
+ {
+  "id": 10,
+  "name": "death/respawn 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "death"
+  ],
+  "actionMs": 500
+ },
+ {
+  "id": 11,
+  "name": "fight zombies 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "fight"
+  ],
+  "actionMs": 250
+ },
+ {
+  "id": 12,
+  "name": "spawn entities 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "spawn"
+  ],
+  "actionMs": 100
+ },
+ {
+  "id": 13,
+  "name": "pvp 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "pvp"
+  ],
+  "actionMs": 50
+ },
+ {
+  "id": 14,
+  "name": "plugin + vanilla commands 100",
+  "bots": 100,
+  "measure": 120,
+  "actions": [
+   "plugin",
+   "commands"
+  ],
+  "actionMs": 50
+ },
+ {
+  "id": 15,
+  "name": "explore new terrain 50",
+  "bots": 50,
+  "measure": 120,
+  "tp": {
+   "mode": "explore",
+   "intervalMs": 1000,
+   "range": 4000
+  }
+ },
+ {
+  "id": 16,
+  "name": "1500 endermen + 100 players",
+  "bots": 100,
+  "measure": 120,
+  "entities": {
+   "type": "minecraft:enderman",
+   "count": 1500
+  }
+ },
+ {
+  "id": 17,
+  "name": "mixed SMP 100",
+  "bots": 100,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 5
+  }
+ },
+ {
+  "id": 18,
+  "name": "mixed SMP 150",
+  "bots": 150,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 5
+  }
+ },
+ {
+  "id": 19,
+  "name": "mixed SMP 200",
+  "bots": 200,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 5
+  }
+ },
+ {
+  "id": 20,
+  "name": "mixed SMP 250",
+  "bots": 250,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 6
+  }
+ },
+ {
+  "id": 21,
+  "name": "mixed SMP 300",
+  "bots": 300,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 6
+  }
+ },
+ {
+  "id": 22,
+  "name": "mixed SMP 400",
+  "bots": 400,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 8
+  }
+ },
+ {
+  "id": 23,
+  "name": "mixed SMP 500",
+  "bots": 500,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 10
+  }
+ },
+ {
+  "id": 24,
+  "name": "churn + mixed 300",
+  "bots": 300,
+  "measure": 120,
+  "session": 60,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 6
+  }
+ },
+ {
+  "id": 25,
+  "name": "explore + mixed 200",
+  "bots": 200,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "explore",
+   "intervalMs": 500,
+   "range": 4000
+  }
+ },
+ {
+  "id": 26,
+  "name": "spread teleports 300",
+  "bots": 300,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "tp": {
+   "mode": "spread",
+   "intervalMs": 250,
+   "range": 2800
+  }
+ },
+ {
+  "id": 27,
+  "name": "spread teleports 500 (worst case)",
+  "bots": 500,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "tp": {
+   "mode": "spread",
+   "intervalMs": 250,
+   "range": 2800
+  }
+ },
+ {
+  "id": 28,
+  "name": "extreme mixed 600",
+  "bots": 600,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 12
+  }
+ },
+ {
+  "id": 29,
+  "name": "extreme mixed 800",
+  "bots": 800,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 16
+  }
+ },
+ {
+  "id": 30,
+  "name": "soak: mixed 300 for 60 min",
+  "bots": 300,
+  "measure": 3600,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 6
+  }
+ }
+]

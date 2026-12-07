@@ -14,6 +14,7 @@ const seed = Number(process.env.BOT_SEED || 12345)
 const protocolVersion = Number(process.env.BOT_PROTOCOL || 777)
 const joinIntervalMs = Number(process.env.BOT_JOIN_INTERVAL_MS || 200)
 const moveIntervalMs = Number(process.env.BOT_MOVE_INTERVAL_MS || 50)
+const sessionSeconds = Number(process.env.BOT_SESSION_SECONDS || 0)
 const chatIntervalMs = Number(process.env.BOT_CHAT_INTERVAL_MS || 0)
 const commandIntervalMs = Number(process.env.BOT_COMMAND_INTERVAL_MS || 0)
 const chatLines = ['hello', 'anyone here?', 'nice build', 'gg', 'where is spawn', 'lag check', 'brb', 'trading diamonds', 'whats the seed', 'lol']
@@ -61,6 +62,8 @@ const ids = {
   playStartConfiguration: packetId('play', 'clientbound', 'start_configuration'),
   playLogin: packetId('play', 'clientbound', 'login'),
   playWaypoint: packetId('play', 'clientbound', 'waypoint'),
+  playSetHealth: packetId('play', 'clientbound', 'set_health'),
+  playClientCommandOut: packetId('play', 'serverbound', 'client_command'),
   playAcceptTeleportOut: packetId('play', 'serverbound', 'accept_teleportation'),
   playChunkBatchReceivedOut: packetId('play', 'serverbound', 'chunk_batch_received'),
   playConfigurationAcknowledgedOut: packetId('play', 'serverbound', 'configuration_acknowledged'),
@@ -120,7 +123,7 @@ function offlineUuid (name) {
   return hash
 }
 
-const stats = { requested: count, connected: 0, playing: 0, moved: 0, disconnected: 0, errors: 0, packetsSent: 0, chats: 0, commands: 0, teleports: 0, waypointPackets: { track: 0, untrack: 0, update: 0 }, disconnectReasons: {} }
+const stats = { requested: count, connected: 0, playing: 0, moved: 0, disconnected: 0, errors: 0, packetsSent: 0, chats: 0, commands: 0, teleports: 0, respawns: 0, rejoins: 0, waypointPackets: { track: 0, untrack: 0, update: 0 }, disconnectReasons: {} }
 
 class Bot {
   constructor (index) {
@@ -155,7 +158,14 @@ class Bot {
 
   onClose () {
     if (this.moveTimer) clearInterval(this.moveTimer)
+    if (this.chatTimer) clearInterval(this.chatTimer)
+    if (this.commandTimer) clearInterval(this.commandTimer)
+    if (this.sessionTimer) clearTimeout(this.sessionTimer)
     this.moveTimer = null
+    if (this.rejoin && !shuttingDown) {
+      stats.rejoins++
+      setTimeout(() => { bots[this.index] = new Bot(this.index) }, 2000)
+    }
     stats.disconnected++
   }
 
@@ -259,7 +269,12 @@ class Bot {
   }
 
   handlePlay (id, data) {
-    if (id === ids.playWaypoint) {
+    if (id === ids.playSetHealth) {
+      if (data.length >= 4 && data.readFloatBE(0) <= 0) {
+        this.send(ids.playClientCommandOut, encodeVarInt(0))
+        stats.respawns++
+      }
+    } else if (id === ids.playWaypoint) {
       const operation = ['track', 'untrack', 'update'][data[0]]
       if (operation) stats.waypointPackets[operation]++
     } else if (id === ids.playKeepAlive) {
@@ -295,6 +310,12 @@ class Bot {
       if (!this.moveTimer) {
         this.send(ids.playLoadedOut, Buffer.alloc(0))
         this.moveTimer = setInterval(() => this.step(), moveIntervalMs)
+        if (sessionSeconds > 0) {
+          this.sessionTimer = setTimeout(() => {
+            this.rejoin = true
+            this.socket.end()
+          }, sessionSeconds * 1000 * (0.5 + nextRandom()))
+        }
         if (chatIntervalMs > 0) {
           setTimeout(() => { this.chatTimer = setInterval(() => this.chat(), chatIntervalMs) }, nextRandom() * chatIntervalMs)
         }
@@ -359,14 +380,16 @@ class Bot {
   }
 }
 
+let shuttingDown = false
 const bots = []
 for (let index = 0; index < count; index++) {
-  setTimeout(() => bots.push(new Bot(index)), index * joinIntervalMs)
+  setTimeout(() => { bots[index] = new Bot(index) }, index * joinIntervalMs)
 }
 
 setTimeout(() => {
-  stats.playingAtEnd = bots.filter((bot) => bot.moveTimer !== null).length
+  shuttingDown = true
+  stats.playingAtEnd = bots.filter((bot) => bot && bot.moveTimer !== null).length
   console.log(JSON.stringify(stats))
-  for (const bot of bots) bot.close()
+  for (const bot of bots) if (bot) bot.close()
   setTimeout(() => process.exit(stats.playingAtEnd === count ? 0 : 1), 1000)
 }, count * joinIntervalMs + durationSeconds * 1000)
