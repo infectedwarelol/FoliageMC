@@ -250,6 +250,14 @@ async function main () {
   const botsDone = spec.bots > 0 ? runBots() : Promise.resolve(null)
   const ramp = spec.bots * (spec.joinMs || 200)
   await sleep(ramp + 15000)
+  if (spec.tp && spec.tp.spreadAtStart) {
+    const centers = clusterCenters(spec.tp.clusters || 5, spec.tp.range || 2000)
+    for (let index = 0; index < spec.bots; index++) {
+      const center = centers[index % centers.length]
+      await rcon.command(`tp bot${index} ${center.x + randomInt(65) - 32} 120 ${center.z + randomInt(65) - 32}`).catch(() => null)
+    }
+    await sleep(20000)
+  }
   const loops = Promise.all([actionLoop(rcon, state), teleportLoop(rcon, state)])
   const samples = []
   const started = Date.now()
