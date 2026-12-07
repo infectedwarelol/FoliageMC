@@ -498,5 +498,248 @@
    "clusters": 16,
    "spreadAtStart": true
   }
+ },
+ {
+  "id": 41,
+  "name": "capacity mixed 325",
+  "bots": 325,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 6
+  }
+ },
+ {
+  "id": 42,
+  "name": "capacity mixed 350",
+  "bots": 350,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 7
+  }
+ },
+ {
+  "id": 43,
+  "name": "capacity mixed 375",
+  "bots": 375,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 7
+  }
+ },
+ {
+  "id": 44,
+  "name": "capacity mixed 400",
+  "bots": 400,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 8
+  }
+ },
+ {
+  "id": 45,
+  "name": "capacity mixed 450",
+  "bots": 450,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 9
+  }
+ },
+ {
+  "id": 46,
+  "name": "capacity mixed 500",
+  "bots": 500,
+  "measure": 120,
+  "chatMs": 20000,
+  "cmdMs": 30000,
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 100,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 500,
+   "range": 2000,
+   "clusters": 10
+  }
+ },
+ {
+  "id": 50,
+  "name": "plugin SMP 350 (65 plugins), 15 min",
+  "bots": 350,
+  "measure": 900,
+  "joinMs": 200,
+  "chatMs": 15000,
+  "cmdMs": 12000,
+  "session": 420,
+  "botCommands": [
+   "rtp",
+   "wild",
+   "sethome base",
+   "home base",
+   "homes",
+   "balance",
+   "money",
+   "vault 1",
+   "sit",
+   "ah",
+   "bp",
+   "pvp",
+   "team list",
+   "msg bot0 hi",
+   "me is exploring",
+   "list",
+   "help"
+  ],
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 150,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 1000,
+   "range": 2500,
+   "clusters": 6,
+   "spreadAtStart": true
+  }
+ },
+ {
+  "id": 51,
+  "name": "plugin SMP 350 (64 plugins), 5 min",
+  "bots": 350,
+  "measure": 300,
+  "joinMs": 200,
+  "chatMs": 15000,
+  "cmdMs": 12000,
+  "session": 420,
+  "botCommands": [
+   "rtp",
+   "wild",
+   "sethome base",
+   "home base",
+   "homes",
+   "balance",
+   "money",
+   "vault 1",
+   "sit",
+   "ah",
+   "bp",
+   "pvp",
+   "msg bot0 hi",
+   "me is exploring",
+   "list",
+   "help"
+  ],
+  "actions": [
+   "blocks",
+   "inventory",
+   "fight",
+   "spawn",
+   "commands",
+   "plugin",
+   "pvp",
+   "death"
+  ],
+  "actionMs": 150,
+  "tp": {
+   "mode": "cluster",
+   "intervalMs": 1000,
+   "range": 2500,
+   "clusters": 6,
+   "spreadAtStart": true
+  }
  }
 ]
