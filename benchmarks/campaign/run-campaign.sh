@@ -8,9 +8,14 @@ label=${BUILD_LABEL:-FoliageMC}
 only=${ONLY:-}
 mkdir -p "$out"
 password=$(cat "$HOME/rcon.pw")
+if [[ -n "${JAR:-}" ]]; then
+  docker cp "$JAR" "$container:/home/container/server.jar"
+  docker exec -u 0 "$container" chown 997:987 /home/container/server.jar
+fi
 count=$(python3 -c "import json;print(len(json.load(open('$home_dir/scenarios.json'))))")
 
 restart_server() {
+  docker exec "$container" sh -c 'rm -rf /home/container/bench-world/players/data /home/container/bench-world/players/stats /home/container/bench-world/players/advancements /home/container/bench-world/playerdata' >/dev/null 2>&1
   docker stop -t 120 "$container" >/dev/null 2>&1
   for _ in $(seq 1 100); do
     docker inspect -f '{{.State.Status}}' "$container" 2>/dev/null | grep -q running && break

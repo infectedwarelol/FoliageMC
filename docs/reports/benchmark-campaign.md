@@ -97,3 +97,9 @@ Scenario 21 got worse in r2 and better in r3. With single runs, part of every de
 - Spread-out player counts above ~300 remain region-bound, a Folia limit.
 
 Raw data: benchmarks/results/campaign/.
+
+## Correction and final runs (7 Dec 2026)
+
+- Harness flaw: in 26.x, player data lives in `bench-world/players/`, so earlier cleanup never removed bot positions. Rounds r1-r3 above ran with bots scattered from previous scenarios, which merged them into one 33k-43k chunk region. Fixed in run-campaign.sh.
+- Grid exponent 2 and 3 were tried (approach to split regions). There was no change while the flaw was present, and it was not retested afterwards. The default of 4 is kept.
+- Final clean results and the comparison against stock Canvas are in README.md and benchmarks/results/campaign/final.jsonl.
