@@ -137,7 +137,8 @@ function runBots () {
         BOT_JOIN_INTERVAL_MS: String(spec.joinMs || 200),
         BOT_CHAT_INTERVAL_MS: String(spec.chatMs || 0),
         BOT_COMMAND_INTERVAL_MS: String(spec.cmdMs || 0),
-        BOT_SESSION_SECONDS: String(spec.session || 0)
+        BOT_SESSION_SECONDS: String(spec.session || 0),
+        ...(spec.botCommands ? { BOT_COMMANDS: spec.botCommands.join('|') } : {})
       },
       stdio: ['ignore', 'pipe', 'ignore']
     })

@@ -113,6 +113,48 @@ Container CPU averaged 4.3-5.3 cores and RSS stayed at 37.2 GB (pre-touched 36 G
 3. Batch entity-tracker visibility per chunk section.
 4. Benchmark a workload whose clusters lie beyond Folia's merge distance.
 
+### Capacity ramp (r6 build, mixed SMP workload, 7 Dec 2026)
+
+Same workload as scenario 21 (bots spread over clusters, chat, commands, teleports, block/inventory/combat/death actions). One run per step, 120 s measured each. All bots logged in at every step.
+
+| Bots | Worst region MSPT mean | peak | Min TPS | Regions |
+|---|---|---|---|---|
+| 325 | 35.5 | 40.1 | 20.00 | 7 |
+| 350 | 51.1 | 54.5 | 18.30 | 2 |
+| 375 | 53.8 | 57.2 | 17.44 | 2 |
+| 400 | 87.7 | 92.3 | 10.81 | 1 |
+| 450 | 110.2 | 116.0 | 8.63 | 1 |
+| 500 | 123.5 | 132.4 | 7.50 | 2 |
+
+About 325 players keep the busiest region at or under 40 MSPT and 20 TPS. Beyond that, the player regions merge into one or two, and TPS drops. Raw data: [capacity.jsonl](benchmarks/results/campaign/capacity.jsonl).
+
+### Plugin SMP test (incomplete, 7 Dec 2026)
+
+- **Plugins:** 65 Folia-flagged plugins from Modrinth were installed on the r6 build, and all 65 enabled. Initial failures were replaced:
+  - Orebfuscator needs ProtocolLib -> replaced by AntiXray.
+  - CoreProtect 24.1 does not support MC 26.3 -> replaced by Prism.
+  - InteractiveChat failed to enable -> replaced by Insights.
+  - DiscordSRV needs a bot token -> replaced by AxInventoryRestore.
+  - Rejected as not Folia-compatible: EssentialsX, Multiverse-Core, InvSee++, FastAsyncWorldEdit, PlayerAuctions.
+  - Left out on purpose: GrimAC (would kick bots), BlueMap (render load), Sonar and auth plugins (block bots).
+- **Final plugin set:** AdvancedPortals, AdvancedServerList, ajLeaderboards, AntiXray, AxGraves, AxInventoryRestore, AxTrade, AxVaults, BackpackPlus, BreweryX, CarbonChat, Chunky, ChunkyBorder, ClickVillagers, CommandAPI, CrazyAuctions, CrazyCrates, CrazyEnchantments, DecentHolograms, ExecutableItems, FancyHolograms, FancyNpcs, FreedomChat, GSit, HeadDrop, HuskHomes, ImageFrame, Insights, ItemEdit, ItemTag, LibertyBans, LuckPerms, Maintenance, mclogs, MiniMOTD, MythicMobs, NBTAPI, nightcore, OnePlayerSleep, packetevents, PlaceholderAPI, PlugManX, Prism, PvPManager, QuickShop-Hikari, SCore, SimpleScore, SkinsRestorer, SmartSpawner, TAB, TheNewEconomy, Timber, TPA, UltimateTeams, VaultUnlocked, Veinminer, ViaBackwards, ViaRewind, ViaVersion, VillagerInABucket, Simple Voice Chat, Waypoints, WildRTP, WorldEdit, WorldGuard.
+- **Workload:**
+  - 350 bots, which send chat and run these commands themselves: `/rtp`, `/wild`, `/sethome`, `/home`, `/homes`, `/balance`, `/money`, `/vault`, `/sit`, `/ah`, `/bp`, `/pvp`, `/team list`, `/msg`, `/me`, `/list` and `/help`.
+  - Through RCON: block place/break, inventory, zombie fights, mob spawns, PvP damage, kills and respawns, and TAB/Chunky commands.
+  - Bots spread to 6 clusters at the start, plus cluster teleports every second and each bot leaving and rejoining about every 7 minutes.
+  - Bot command execution was verified in the server log: all 17 commands were issued, about 400 per minute.
+- **Run 1 (15 min, JFR on):** the server process exited (code 1) after about 6 min with container memory at 37.97 of 39.9 GB. That is consistent with too little native memory above the 36 GB heap, but not proven. No results were recorded.
+- **UltimateTeams:** `/team list` throws `IncompatibleClassChangeError` (its shaded adventure library), so it was removed. Run 2 was stopped on request, and run 3 (5 min, 64 plugins) was also stopped on request before the driver wrote results.
+- **Manual `/tps` readings during run 3** (not a full benchmark):
+
+  | Time into the run | Players online | Regions | TPS | MSPT | Chunks loaded |
+  |---|---|---|---|---|---|
+  | ~4 min | 99 | 1 | 8.04 | 123.9 | 48,394 |
+  | ~7 min | 99 | 1 | 7.39 | 134.8 | 36,607 |
+
+  Over 8 minutes there were 160 keepalive kicks and 91 login timeouts. RTP/WildRTP spread bots over tens of thousands of chunks, which Folia kept in one region.
+- **Not done:** the full 15-minute measurement, the five-bottleneck profile analysis, and a plugin-by-plugin overhead breakdown. No such results are claimed.
+
 ### Corrections, skipped tests and stability
 
 - Results before 7 Dec 13:30 UTC (rounds r1-r3 in the report) are not comparable: bot player data persisted between scenarios, so bots rejoined scattered across the map. The harness now clears `bench-world/players` before each scenario.

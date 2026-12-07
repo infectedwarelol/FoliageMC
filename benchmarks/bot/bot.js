@@ -18,7 +18,7 @@ const sessionSeconds = Number(process.env.BOT_SESSION_SECONDS || 0)
 const chatIntervalMs = Number(process.env.BOT_CHAT_INTERVAL_MS || 0)
 const commandIntervalMs = Number(process.env.BOT_COMMAND_INTERVAL_MS || 0)
 const chatLines = ['hello', 'anyone here?', 'nice build', 'gg', 'where is spawn', 'lag check', 'brb', 'trading diamonds', 'whats the seed', 'lol']
-const commandLines = ['list', 'help', 'me is exploring', 'msg bot0 hi', 'help 2']
+const commandLines = process.env.BOT_COMMANDS ? process.env.BOT_COMMANDS.split('|') : ['list', 'help', 'me is exploring', 'msg bot0 hi', 'help 2']
 const packetsReport = process.env.BOT_PACKETS
 const namePrefix = process.env.BOT_PREFIX || 'bot'
 
